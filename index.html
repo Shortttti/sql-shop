@@ -53,6 +53,7 @@ header h1{font-size:34px}header p{margin:0;color:var(--sub);font-size:15px}
 .slip{background:#fff;color:#1d1a3a;width:46px;font:600 14px/1.2 "IBM Plex Mono",monospace;text-align:center;padding-top:5px;clip-path:polygon(0 5px,12.5% 0,25% 5px,37.5% 0,50% 5px,62.5% 0,75% 5px,87.5% 0,100% 5px,100% 100%,0 100%);transition:height .7s;border-bottom:3px solid #d8d3ec}
 .slip small{display:block;font-size:13px;font-weight:500;color:#57527a}
 .slip.new{animation:pop .6s;background:#c9f7e3}.slip.chg{background:#c9f7e3}.slip.gone{background:#ffc2d4;animation:out 1.2s .4s forwards}
+.slip.pay{width:70px}
 .avg{position:absolute;inset-inline:4px;border-top:3px dashed #d81e58}
 .desk{width:100%;background:#1d1a3a;color:#fff;text-align:center;font-weight:600;padding:8px 2px 14px;border-radius:8px 8px 0 0;margin-top:-6px;position:relative;line-height:1.4}
 .desk small{display:block;font-size:13px;color:#ffd23f}
@@ -69,7 +70,7 @@ header h1{font-size:34px}header p{margin:0;color:var(--sub);font-size:15px}
 #work{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;padding-block:24px 40px}
 @media(min-width:900px){#work{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 #sql{display:block;width:100%;min-height:150px;background:#1d1a3a;color:#fff;caret-color:#ffd23f;border:0;border-radius:12px;padding:14px;font-size:17px;line-height:1.6;resize:vertical;text-align:left}
-#sql::placeholder{color:#a9a3cf}#work h3{font-size:21px;margin-bottom:8px}
+#sql::placeholder{color:#a9a3cf}#work h3{font-size:21px;margin-bottom:8px}#spec .scroll{margin-bottom:18px}
 #tools{margin:10px 0}#chips{direction:ltr;margin:10px 0}#chips button{font:500 15px "IBM Plex Mono",monospace;text-align:left}#chips button.used{opacity:.4}
 #help{display:grid;gap:8px}.tip{background:var(--soft);border-radius:12px;padding:12px 14px}.tip p{margin:0}
 #verdict{border-radius:12px;padding:14px;background:var(--soft);margin-bottom:14px}#verdict.y{background:var(--ok);color:light-dark(#fff,#1d1a3a)}#verdict.n{background:var(--hot);color:light-dark(#fff,#1d1a3a)}
@@ -81,7 +82,7 @@ header h1{font-size:34px}header p{margin:0;color:var(--sub);font-size:15px}
 #steps .row{margin:12px 0}
 </style>
 <section class="in" id="work"><div>
-<h3><label for="sql">اكتبي الـ SQL هنا</label></h3>
+<div id="spec"></div><h3><label for="sql">اكتبي الـ SQL هنا</label></h3>
 <textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="SELECT ..."></textarea>
 <div class="row" id="tools"><button class="go" id="run" disabled>المحرك يجهز…</button><button id="hint">تلميح</button><button id="parts2">قطع جاهزة</button><button id="ans">الحل</button><button id="clr">امسحي</button></div>
 <div class="row" id="chips" hidden></div><div id="help"></div></div>
@@ -98,7 +99,7 @@ header h1{font-size:34px}header p{margin:0;color:var(--sub);font-size:15px}
 #opts button code{background:none;padding:0}#ex{background:var(--bg);border-radius:12px;padding:14px 16px;margin-top:14px}#ex p{margin:0 0 10px}#quiz h2{font-size:32px}
 </style>
 <div class="in"><div class="card" id="qz"></div></div></main>
-<footer class="in" style="padding-block:20px 40px;color:var(--sub);font-size:15px">الأسئلة a إلى s وحلولها من ملف <bdi>SQL Practice Exercises</bdi> حق المقرر. قسم «تدريب إضافي» أفكاره وجداوله من <a style="color:inherit" href="https://www.geeksforgeeks.org/sql/sql-exercises/">GeeksforGeeks SQL Exercises</a> بصياغة جديدة وصفوف مضافة. المحرك SQLite داخل المتصفح، وكل سؤال يبدأ من البيانات الأصلية.</footer>
+<footer class="in" style="padding-block:20px 40px;color:var(--sub);font-size:15px">الأسئلة a إلى s وحلولها من ملف <bdi>SQL Practice Exercises</bdi> حق المقرر. قسم «معمل COMPANY» من ملف <bdi>SQL EXAMPLE</bdi> حق المعمل (PostgreSQL). قسم «تدريب إضافي» أفكاره وجداوله من <a style="color:inherit" href="https://www.geeksforgeeks.org/sql/sql-exercises/">GeeksforGeeks SQL Exercises</a> بصياغة جديدة وصفوف مضافة. المحرك SQLite داخل المتصفح، وكل سؤال يبدأ من البيانات الأصلية.</footer>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -146,7 +147,7 @@ const Q=[
 {id:'11',p:'X',t:'ما انباع أبدًا',en:'Show product_name for products that never appear in the sales table.',ar:'المنتجات اللي ما لها أي فاتورة.',a:'SELECT product_name|FROM products|WHERE product_id NOT IN (SELECT product_id FROM sales);',x:['WHERE product_id IN (SELECT product_id FROM sales);'],h:['subquery تجيب أرقام المنتجات المباعة، وبعدها نستبعدها بـ `NOT IN`.','SELECT ____\nFROM ____\nWHERE product_id NOT IN (SELECT ____ FROM ____);'],w:'انتبهي: لو الـ subquery رجعت `NULL` وحدة، `NOT IN` ما يرجع ولا صف.'},
 {id:'12',p:'X',t:'فوق المتوسط',en:'Show sale_id and total_price for sales whose total_price is above the average total_price.',ar:'الفواتير اللي أعلى من متوسط كل الفواتير.',a:'SELECT sale_id, total_price|FROM sales|WHERE total_price > (SELECT AVG(total_price) FROM sales);',x:['WHERE total_price > AVG(total_price);','HAVING total_price > AVG(total_price);'],h:['ما نقدر نكتب `AVG` مباشرة في `WHERE`. نحسبه في subquery.','SELECT ____, ____\nFROM ____\nWHERE ____ > (SELECT AVG(____) FROM ____);'],w:'الـ subquery ترجع رقم واحد، وبعدها `WHERE` يقارن كل صف معه.'},
 {id:'13',p:'X',t:'أول View',en:'Create a view named product_revenue that shows product_name and the sum of total_price for each sold product.',ar:'خزني الـ query باسم product_revenue عشان تستخدمينها كأنها جدول.',a:'CREATE VIEW product_revenue AS|SELECT p.product_name, SUM(s.total_price) AS revenue|FROM products p JOIN sales s ON p.product_id = s.product_id|GROUP BY p.product_name;',x:['CREATE TABLE product_revenue'],h:['اكتبي الـ `SELECT` العادي، وقبله `CREATE VIEW الاسم AS`.','CREATE VIEW ____ AS\nSELECT p.____, SUM(____) AS revenue\nFROM ... JOIN ... ON ...\nGROUP BY ____;'],w:'الـ view ما يخزن بيانات، يخزن الـ query ويشغلها كل مرة.'}];
-const P={A:'A: SELECT',B:'B: INSERT, UPDATE, DELETE',C:'C: ALTER, DROP',X:'تدريب إضافي',Z:'الاختبار الشامل'};
+const P0={A:'A: SELECT',B:'B: INSERT, UPDATE, DELETE',C:'C: ALTER, DROP',X:'تدريب إضافي',Z:'الاختبار الشامل'};
 /* MCQ: [part, question, correct, wrong x3, Arabic why] */
 const M=[
 ['A','Which clause filters groups after aggregation?','HAVING','WHERE','ORDER BY','GROUP BY','`WHERE` قبل التجميع، `HAVING` بعده. `GROUP BY` يكوّن المجموعات بس ما يفلترها.'],
@@ -169,18 +170,116 @@ const M=[
 ['X','`unit_price BETWEEN 20 AND 150` is the same as:','unit_price >= 20 AND unit_price <= 150','unit_price > 20 AND unit_price < 150','unit_price >= 20 AND unit_price < 150','unit_price > 20 OR unit_price < 150','`BETWEEN` تشمل الطرفين.'],
 ['X','A product was never sold. After a LEFT JOIN to sales and grouping, what are `COUNT(*)` and `COUNT(s.sale_id)` for it?','1 and 0','0 and 0','1 and 1','0 and 1','`COUNT(*)` يعد الصف نفسه، و`COUNT(column)` يتجاهل `NULL`.'],
 ['X','Which query finds sales above the average total_price?','SELECT * FROM sales WHERE total_price > (SELECT AVG(total_price) FROM sales);','SELECT * FROM sales WHERE total_price > AVG(total_price);','SELECT * FROM sales ORDER BY AVG(total_price);','SELECT AVG(total_price) FROM sales WHERE total_price > 0;','نحسب المتوسط في subquery لأن `WHERE` ما يقبل aggregate مباشرة.']];
+let P;
+/* ---------- معمل COMPANY (ملف SQL EXAMPLE) ----------
+   أرقام أسئلته L1..L16 جديدة بالكامل، فما تتعارض مع أي تقدم محفوظ */
+const nul=null,EMPROWS=[['James','E','Borg','888665555','1937-11-10','450 Stone, Houston, TX','M',55000,nul,nul],['Franklin','T','Wong','333445555','1955-12-08','638 Voss, Houston, TX','M',40000,'888665555',nul],['John','B','Smith','123456789','1965-01-09','731 Fondren, Houston, TX','M',30000,'333445555',nul]];
+const EC=['Fname','Minit','Lname','Ssn','Bdate','Address','Sex','Salary','Super_ssn','Dno'],CC=['Column','Type','Constraints'];
+const pe=(o={})=>{const r={Fname:"'A'",Lname:"'B'",Ssn:"'1'",Sex:"'F'",Salary:'10',...o};return`INSERT INTO EMPLOYEE(${Object.keys(r)}) VALUES(${Object.values(r)});`};
+const pd=(...v)=>`INSERT INTO DEPARTMENT(Dname,Dnumber,Mgr_ssn) VALUES(${v});`,pp=(...v)=>`INSERT INTO PROJECT(Pname,Pnumber,Dnum) VALUES(${v});`,pw=(...v)=>`INSERT INTO WORKS_ON(Essn,Pno,Hours) VALUES(${v});`;
+const e1=pe(),d1=e1+pd("'X'",5,"'1'"),p1=d1+pp("'P'",1,5)+pp("'Q'",2,5);
+/* pr: [sql, لازم ينجح؟, الرسالة] */
+Q.push(
+{id:'L1',p:'L',db:'co0',tb:[],t:'أول شي: الـ schema',en:'Create a schema named COMPANY.',ar:'سوي schema اسمه COMPANY، وهو زي المجلد اللي نحط فيه الجداول.',a:'CREATE SCHEMA|COMPANY;',x:['CREATE TABLE','INSERT INTO'],h:['إنشاء أي شي في قاعدة البيانات يبدأ بـ `CREATE`، وبعده نوع الشي.','CREATE ____ ____;'],w:'الـ schema يجمع الجداول تحت اسم واحد. عشان كذا نكتب بعده `COMPANY.EMPLOYEE`، يعني جدول EMPLOYEE اللي داخل COMPANY.'},
+{id:'L2',p:'L',db:'co0',tb:[],t:'جدول الموظفين',en:'Create the table COMPANY.EMPLOYEE with the columns and constraints shown below.',ar:'أنشئي جدول الموظفين بكل قيوده. لاحظي إن Super_ssn يأشر على نفس الجدول.',
+ sp:[CC,[['Fname','VARCHAR(15)','NOT NULL'],['Minit','CHAR(1)',''],['Lname','VARCHAR(15)','NOT NULL'],['Ssn','CHAR(9)','PRIMARY KEY'],['Bdate','DATE',''],['Address','VARCHAR(30)',''],['Sex','CHAR(1)',"CHECK: 'M' or 'F'"],['Salary','DECIMAL(10, 2)','CHECK: > 0'],['Super_ssn','CHAR(9)','FOREIGN KEY → EMPLOYEE(Ssn)'],['Dno','INT','DEFAULT 1']]],
+ a:"CREATE TABLE COMPANY.EMPLOYEE (|  Fname VARCHAR(15) NOT NULL,|  Minit CHAR(1),|  Lname VARCHAR(15) NOT NULL,|  Ssn CHAR(9),|  Bdate DATE,|  Address VARCHAR(30),|  Sex CHAR(1) CHECK (Sex IN ('M', 'F')),|  Salary DECIMAL(10, 2) CHECK (Salary > 0),|  Super_ssn CHAR(9),|  Dno INT DEFAULT 1,|  CONSTRAINT pk_emp PRIMARY KEY (Ssn),|  CONSTRAINT fk_emp_super FOREIGN KEY (Super_ssn) REFERENCES COMPANY.EMPLOYEE(Ssn)|);",x:['  Salary DECIMAL(10, 2) DEFAULT 0,'],
+ h:['كل سطر: اسم العمود، نوعه، ثم القيد. والـ `PRIMARY KEY` والـ `FOREIGN KEY` نكتبهم في الأخير بـ `CONSTRAINT`.',"CREATE TABLE COMPANY.EMPLOYEE (\n  Fname VARCHAR(15) NOT NULL,\n  ...\n  Sex CHAR(1) CHECK (Sex IN ('_', '_')),\n  Salary DECIMAL(10, 2) CHECK (____),\n  Super_ssn CHAR(9),\n  Dno INT DEFAULT __,\n  CONSTRAINT pk_emp PRIMARY KEY (____),\n  CONSTRAINT fk_emp_super FOREIGN KEY (____)\n    REFERENCES COMPANY.EMPLOYEE(____)\n);"],
+ w:'المشرف هو موظف بعد، فـ `Super_ssn` يأشر على `Ssn` في نفس الجدول. هذا اسمه self-referencing foreign key.',
+ pr:[[e1+pe({Ssn:"'2'",Super_ssn:"'1'"}),1,'فيه قيد عندك يرفض موظف بياناته سليمة. راجعي شروط الـ `CHECK`.'],[pe({Fname:'NULL'}),0,'`Fname` لازم يكون `NOT NULL`.'],[pe({Lname:'NULL'}),0,'`Lname` لازم يكون `NOT NULL`.'],[pe({Sex:"'X'"}),0,"ناقص الـ `CHECK` على `Sex`: بس 'M' أو 'F'."],[pe({Salary:'0'}),0,'ناقص الـ `CHECK` على `Salary`: لازم أكبر من صفر.'],[e1+e1,0,'`Ssn` لازم يكون `PRIMARY KEY` عشان ما يتكرر.'],[pe({Super_ssn:"'9'"}),0,'ناقص الـ `FOREIGN KEY` من `Super_ssn` إلى `EMPLOYEE(Ssn)`.'],[e1+"INSERT INTO EMPLOYEE(Fname,Lname,Ssn,Dno) SELECT 'C','D','2',NULL WHERE (SELECT Dno FROM EMPLOYEE)=1;INSERT INTO EMPLOYEE(Fname,Lname,Ssn) SELECT NULL,'D','3' WHERE (SELECT COUNT(*) FROM EMPLOYEE)<2;",1,'`Dno` ناقصه `DEFAULT 1`.']]},
+{id:'L3',p:'L',db:'co1',tb:[],t:'جدول الأقسام',en:'Create the table COMPANY.DEPARTMENT with the columns and constraints shown below.',ar:'كل قسم له مدير، والمدير لازم يكون موظف موجود.',
+ sp:[CC,[['Dname','VARCHAR(15)','NOT NULL, UNIQUE'],['Dnumber','INT','NOT NULL, PRIMARY KEY, CHECK: > 0 and < 21'],['Mgr_ssn','CHAR(9)','NOT NULL, FOREIGN KEY → EMPLOYEE(Ssn)'],['Mgr_start_date','DATE','']]],
+ a:'CREATE TABLE COMPANY.DEPARTMENT (|  Dname VARCHAR(15) NOT NULL,|  Dnumber INT NOT NULL CHECK (Dnumber > 0 AND Dnumber < 21),|  Mgr_ssn CHAR(9) NOT NULL,|  Mgr_start_date DATE,|  CONSTRAINT pk_dept PRIMARY KEY (Dnumber),|  CONSTRAINT uq_dept_name UNIQUE (Dname),|  CONSTRAINT fk_dept_mgr FOREIGN KEY (Mgr_ssn) REFERENCES COMPANY.EMPLOYEE(Ssn)|);',x:['  CONSTRAINT pk_dept PRIMARY KEY (Dname),'],
+ h:['`UNIQUE` تمنع تكرار اسم القسم، و`CHECK` تحدد مدى رقم القسم.','CREATE TABLE COMPANY.DEPARTMENT (\n  Dname ____ NOT NULL,\n  Dnumber INT NOT NULL CHECK (____ AND ____),\n  Mgr_ssn ____ NOT NULL,\n  Mgr_start_date ____,\n  CONSTRAINT pk_dept PRIMARY KEY (____),\n  CONSTRAINT uq_dept_name UNIQUE (____),\n  CONSTRAINT fk_dept_mgr FOREIGN KEY (____)\n    REFERENCES COMPANY.EMPLOYEE(____)\n);'],
+ w:'الجدول له `PRIMARY KEY` واحد، لكن ممكن يكون له أكثر من `UNIQUE`. هنا الرقم هو المفتاح، والاسم ما يتكرر بعد.',
+ pr:[[e1+pd("'X'",1,"'1'")+pd("'Y'",20,"'1'"),1,'فيه قيد عندك يرفض قسم بياناته سليمة. الأرقام من 1 إلى 20 كلها مسموحة.'],[e1+pd('NULL',5,"'1'"),0,'`Dname` لازم يكون `NOT NULL`.'],[e1+pd("'X'",0,"'1'"),0,'الـ `CHECK` لازم يرفض رقم القسم 0.'],[e1+pd("'X'",21,"'1'"),0,'الـ `CHECK` لازم يرفض رقم القسم 21.'],[e1+pd("'X'",5,'NULL'),0,'`Mgr_ssn` لازم يكون `NOT NULL`.'],[d1+pd("'Y'",5,"'1'"),0,'`Dnumber` لازم يكون `PRIMARY KEY`.'],[d1+pd("'X'",6,"'1'"),0,'`Dname` ناقصه `UNIQUE`.'],[e1+pd("'X'",5,"'9'"),0,'ناقص الـ `FOREIGN KEY` من `Mgr_ssn` إلى `EMPLOYEE(Ssn)`.']]},
+{id:'L4',p:'L',db:'co2',tb:[],t:'جدول المشاريع',en:'Create the table COMPANY.PROJECT with the columns and constraints shown below.',ar:'كل مشروع تابع لقسم. هنا المعمل كتب القيود في نفس سطر العمود.',
+ sp:[CC,[['Pname','VARCHAR(15)','NOT NULL'],['Pnumber','INT','PRIMARY KEY'],['Plocation','VARCHAR(15)',''],['Dnum','INT','NOT NULL, FOREIGN KEY → DEPARTMENT(Dnumber)']]],
+ a:'CREATE TABLE COMPANY.PROJECT (|  Pname VARCHAR(15) NOT NULL,|  Pnumber INT PRIMARY KEY,|  Plocation VARCHAR(15),|  Dnum INT NOT NULL REFERENCES COMPANY.DEPARTMENT(Dnumber)|);',x:['  Dnum INT NOT NULL REFERENCES COMPANY.EMPLOYEE(Ssn)'],
+ h:['تقدرين تكتبين `PRIMARY KEY` و`REFERENCES` مباشرة بعد نوع العمود، بدون سطر `CONSTRAINT`.','CREATE TABLE COMPANY.PROJECT (\n  Pname ____ NOT NULL,\n  Pnumber INT ____,\n  Plocation ____,\n  Dnum INT NOT NULL REFERENCES ____(____)\n);'],
+ w:'كتابة القيد جنب العمود اسمها column constraint، وكتابته في سطر لحاله table constraint. نفس النتيجة.',
+ pr:[[p1,1,'فيه قيد عندك يرفض مشروع بياناته سليمة.'],[d1+pp('NULL',1,5),0,'`Pname` لازم يكون `NOT NULL`.'],[d1+pp("'P'",1,5)+pp("'Q'",1,5),0,'`Pnumber` لازم يكون `PRIMARY KEY`.'],[d1+pp("'P'",1,'NULL'),0,'`Dnum` لازم يكون `NOT NULL`.'],[d1+pp("'P'",1,9),0,'ناقص الـ `REFERENCES` من `Dnum` إلى `DEPARTMENT(Dnumber)`.']]},
+{id:'L5',p:'L',db:'co3',tb:[],t:'مين يشتغل على وش',en:'Create the table COMPANY.WORKS_ON. Its primary key is the combination of Essn and Pno.',ar:'الموظف يشتغل على أكثر من مشروع، والمشروع فيه أكثر من موظف. عشان كذا المفتاح من عمودين.',
+ sp:[CC,[['Essn','CHAR(9)','NOT NULL, FOREIGN KEY → EMPLOYEE(Ssn)'],['Pno','INT','NOT NULL, FOREIGN KEY → PROJECT(Pnumber)'],['Hours','DECIMAL(3, 1)','NOT NULL']]],
+ a:'CREATE TABLE COMPANY.WORKS_ON (|  Essn CHAR(9) NOT NULL,|  Pno INT NOT NULL,|  Hours DECIMAL(3, 1) NOT NULL,|  PRIMARY KEY (Essn, Pno),|  FOREIGN KEY (Essn) REFERENCES COMPANY.EMPLOYEE(Ssn),|  FOREIGN KEY (Pno) REFERENCES COMPANY.PROJECT(Pnumber)|);',x:['  PRIMARY KEY (Essn),'],
+ h:['المفتاح المركب ينكتب مرة وحدة في سطر لحاله وفيه العمودين.','CREATE TABLE COMPANY.WORKS_ON (\n  Essn ____ NOT NULL,\n  Pno ____ NOT NULL,\n  Hours ____ NOT NULL,\n  PRIMARY KEY (____, ____),\n  FOREIGN KEY (____) REFERENCES ____(____),\n  FOREIGN KEY (____) REFERENCES ____(____)\n);'],
+ w:'هذا composite primary key: كل عمود لحاله ممكن يتكرر، لكن الزوج (الموظف، المشروع) ما يتكرر. وهو الحل لعلاقة many-to-many.',
+ pr:[[p1+pe({Ssn:"'2'"})+pw("'1'",1,5)+pw("'1'",2,5)+pw("'2'",1,5),1,'المفتاح عندك يمنع الموظف من مشروعين، أو المشروع من موظفين. لازم يكون من العمودين مع بعض.'],[p1+pw("'1'",1,5)+pw("'1'",1,9),0,'ناقص `PRIMARY KEY (Essn, Pno)`.'],[p1+pw("'1'",1,'NULL'),0,'`Hours` لازم يكون `NOT NULL`.'],[p1+pw("'1'",'NULL',5),0,'`Pno` لازم يكون `NOT NULL`.'],[p1+pw('NULL',1,5),0,'`Essn` لازم يكون `NOT NULL`.'],[p1+pw("'9'",1,5),0,'ناقص الـ `FOREIGN KEY` من `Essn` إلى `EMPLOYEE(Ssn)`.'],[p1+pw("'1'",9,5),0,'ناقص الـ `FOREIGN KEY` من `Pno` إلى `PROJECT(Pnumber)`.']]},
+{id:'L6',p:'L',db:'co4',tb:['EMPLOYEE'],t:'ثلاثة موظفين بجملة وحدة',en:'Insert the three employees below into COMPANY.EMPLOYEE. The departments do not exist yet, so Dno is NULL for now.',ar:'جملة INSERT وحدة تضيف أكثر من صف.',sp:[EC,EMPROWS],
+ a:"INSERT INTO COMPANY.EMPLOYEE VALUES|('James', 'E', 'Borg', '888665555', '1937-11-10', '450 Stone, Houston, TX', 'M', 55000, NULL, NULL),|('Franklin', 'T', 'Wong', '333445555', '1955-12-08', '638 Voss, Houston, TX', 'M', 40000, '888665555', NULL),|('John', 'B', 'Smith', '123456789', '1965-01-09', '731 Fondren, Houston, TX', 'M', 30000, '333445555', NULL);",x:['UPDATE COMPANY.EMPLOYEE SET'],
+ h:['كل صف بين قوسين، وبين الصفوف فاصلة. النصوص والتواريخ بين single quotes، و`NULL` بدونها.',"INSERT INTO COMPANY.EMPLOYEE VALUES\n('James', 'E', 'Borg', '888665555', '1937-11-10', '____', 'M', ____, ____, NULL),\n( ... ),\n( ... );"],
+ w:'لو كتبتي `NULL` بنفسك ينحفظ `NULL`، والـ `DEFAULT 1` ما يشتغل. الـ default يشتغل بس لما ما تذكرين العمود أبدًا.'},
+{id:'L7',p:'L',db:'co5',tb:['DEPARTMENT','EMPLOYEE'],t:'قسمين ومديرينهم',en:'Insert the two departments below into COMPANY.DEPARTMENT.',ar:'الحين الموظفين موجودين، فنقدر نحط مدير لكل قسم.',sp:[['Dname','Dnumber','Mgr_ssn','Mgr_start_date'],[['Headquarters',1,'888665555','1981-06-19'],['Research',5,'333445555','1988-05-22']]],
+ a:"INSERT INTO COMPANY.DEPARTMENT VALUES|('Headquarters', 1, '888665555', '1981-06-19'),|('Research', 5, '333445555', '1988-05-22');",x:["(1, 'Headquarters', '888665555', '1981-06-19'),"],
+ h:['نفس فكرة السؤال اللي قبل: ترتيب القيم نفس ترتيب الأعمدة.',"INSERT INTO COMPANY.DEPARTMENT VALUES\n('____', __, '____', '____'),\n('____', __, '____', '____');"],
+ w:'لو جربتي تضيفين القسم قبل الموظفين يرفض، لأن `Mgr_ssn` لازم يأشر على موظف موجود.'},
+{id:'L8',p:'L',db:'co6',tb:['EMPLOYEE'],t:'نوزع الموظفين على الأقسام',en:"Set Dno to 1 for the employee with Ssn '888665555', and to 5 for the employees with Ssn '333445555' and '123456789'.",ar:'رجعنا نعبي Dno اللي تركناه NULL.',
+ a:"UPDATE COMPANY.EMPLOYEE SET Dno = 1 WHERE Ssn = '888665555';|UPDATE COMPANY.EMPLOYEE SET Dno = 5 WHERE Ssn IN ('333445555', '123456789');",x:["UPDATE COMPANY.EMPLOYEE SET Dno = 5 WHERE Ssn = '333445555' AND Ssn = '123456789';"],
+ h:['جملتين `UPDATE`. الثانية فيها رقمين، فاستخدمي `IN`.',"UPDATE COMPANY.EMPLOYEE SET ____ = __ WHERE Ssn = '____';\nUPDATE COMPANY.EMPLOYEE SET ____ = __ WHERE Ssn IN ('____', '____');"],
+ w:'`IN` معناها أي قيمة من القائمة. لو كتبتي `AND` بين الرقمين ما يطابق ولا صف، لأن الموظف ما له رقمين.'},
+{id:'L9',p:'L',db:'co7',tb:['PROJECT','DEPARTMENT'],t:'مشروعين',en:'Insert the two projects below into COMPANY.PROJECT.',ar:'كل مشروع مع رقم القسم المسؤول عنه.',sp:[['Pname','Pnumber','Plocation','Dnum'],[['ProductX',1,'Bellaire',5],['Computerization',10,'Stafford',1]]],
+ a:"INSERT INTO COMPANY.PROJECT VALUES|('ProductX', 1, 'Bellaire', 5),|('Computerization', 10, 'Stafford', 1);",x:["('ProductX', 5, 'Bellaire', 1),"],
+ h:['انتبهي للفرق: `Pnumber` رقم المشروع، و`Dnum` رقم القسم.',"INSERT INTO COMPANY.PROJECT VALUES\n('____', __, '____', __),\n('____', __, '____', __);"],
+ w:'لو حطيتي في `Dnum` رقم قسم مو موجود، الـ foreign key يرفض.'},
+{id:'L10',p:'L',db:'co8',tb:['WORKS_ON','PROJECT'],t:'ساعات العمل',en:'Insert the three rows below into COMPANY.WORKS_ON.',ar:'مين يشتغل على أي مشروع وكم ساعة.',sp:[['Essn','Pno','Hours'],[['123456789',1,32.5],['333445555',1,10],['888665555',10,20]]],
+ a:"INSERT INTO COMPANY.WORKS_ON VALUES|('123456789', 1, 32.5),|('333445555', 1, 10.0),|('888665555', 10, 20.0);",x:["('123456789', '32.5', 1),"],
+ h:['الترتيب: رقم الموظف، رقم المشروع، الساعات.',"INSERT INTO COMPANY.WORKS_ON VALUES\n('____', __, ____),\n('____', __, ____),\n('____', __, ____);"],
+ w:'`DECIMAL(3, 1)` معناها 3 خانات كلها، وحدة منها بعد الفاصلة، فأكبر رقم 99.9.'},
+{id:'L11',p:'L',db:'co9',tb:['EMPLOYEE','DEPARTMENT'],t:'تعبئة جدول من query',en:'Create COMPANY.DEPTS_INFO as shown below, then fill it with one query: each department name, its number of employees, and its total salary.',ar:'بدل ما نكتب القيم بيدنا، نخلي SELECT تعبي الجدول. اسمها bulk loading.',
+ sp:[CC,[['Dept_name','VARCHAR(15)',''],['No_of_emps','INT',''],['Total_sal','DECIMAL(10, 2)','']]],
+ a:'CREATE TABLE COMPANY.DEPTS_INFO (Dept_name VARCHAR(15), No_of_emps INT, Total_sal DECIMAL(10, 2));|INSERT INTO COMPANY.DEPTS_INFO (Dept_name, No_of_emps, Total_sal)|SELECT D.Dname, COUNT(*), SUM(E.Salary)|FROM COMPANY.DEPARTMENT D, COMPANY.EMPLOYEE E|WHERE D.Dnumber = E.Dno|GROUP BY D.Dname;',x:['VALUES (D.Dname, COUNT(*), SUM(E.Salary))'],
+ h:['جملتين: `CREATE TABLE`، ثم `INSERT INTO` وبعدها `SELECT` بدون كلمة `VALUES`.','CREATE TABLE COMPANY.DEPTS_INFO (\n  Dept_name ____, No_of_emps ____, Total_sal ____\n);\nINSERT INTO COMPANY.DEPTS_INFO (____, ____, ____)\nSELECT D.____, COUNT(*), SUM(E.____)\nFROM COMPANY.DEPARTMENT D, COMPANY.EMPLOYEE E\nWHERE ____ = ____\nGROUP BY ____;'],
+ w:'الجدول الجديد نسخة وقت التنفيذ: لو تغير راتب بعدها، `DEPTS_INFO` ما يتحدث لحاله. هذا الفرق بينه وبين الـ view.',
+ fr:[['FROM DEPARTMENT D, EMPLOYEE E\nWHERE D.Dnumber = E.Dno','كل موظف يلتصق مع قسمه.',['Dname','Dnumber','Fname','Salary'],[['','Headquarters',1,'James',55000],['','Research',5,'Franklin',40000],['','Research',5,'John',30000]]],['GROUP BY D.Dname','كل لون مجموعة: قسم واحد مع موظفينه.',['Dname','Dnumber','Fname','Salary'],[['g1','Headquarters',1,'James',55000],['g2','Research',5,'Franklin',40000],['g2','Research',5,'John',30000]]],['SELECT D.Dname, COUNT(*), SUM(E.Salary)','كل مجموعة تصير صف. Research: موظفين اثنين، و 40000 + 30000 = 70000.',['Dname','COUNT(*)','SUM(Salary)'],[['g1','Headquarters',1,55000],['g2','Research',2,70000]]],['INSERT INTO COMPANY.DEPTS_INFO ...','نفس الصفوف تنحفظ في الجدول الجديد.',['Dept_name','No_of_emps','Total_sal'],[['new','Headquarters',1,55000],['new','Research',2,70000]]]]},
+{id:'L12',p:'L',db:'co9',tb:['EMPLOYEE'],t:'الموظف ومشرفه',en:"Show each employee's first name (as Employee) with the first name of his supervisor (as Supervisor).",ar:'الموظف والمشرف في نفس الجدول، فنستخدم الجدول مرتين.',
+ a:'SELECT E.Fname AS Employee, S.Fname AS Supervisor|FROM COMPANY.EMPLOYEE E, COMPANY.EMPLOYEE S|WHERE E.Super_ssn = S.Ssn;',x:['WHERE E.Ssn = S.Super_ssn;'],
+ h:['نتخيل إن عندنا نسختين من `EMPLOYEE`: وحدة E للموظف، ووحدة S للمشرف. هذا اسمه self-join.','SELECT E.____ AS Employee, S.____ AS Supervisor\nFROM COMPANY.EMPLOYEE E, COMPANY.EMPLOYEE S\nWHERE E.____ = S.____;'],
+ w:'James ما طلع في عمود Employee لأن `Super_ssn` عنده `NULL`، والـ `NULL` ما يساوي أي قيمة.',
+ fr:[['FROM COMPANY.EMPLOYEE E','النسخة الأولى E: نقرأ منها الموظف ورقم مشرفه.',['E.Fname','E.Super_ssn'],[['g1','Franklin','888665555'],['g2','John','333445555'],['','James',nul]]],['FROM ..., COMPANY.EMPLOYEE S','النسخة الثانية S: نفس الجدول، بس هنا ندور فيه عن المشرف برقمه.',['S.Ssn','S.Fname'],[['g1','888665555','James'],['g2','333445555','Franklin'],['','123456789','John']]],['WHERE E.Super_ssn = S.Ssn','نطابق الأرقام: نفس اللون يعني تطابقوا. صف James يطلع لأن ما له مشرف.',['E.Fname','E.Super_ssn','S.Ssn','S.Fname'],[['g1','Franklin','888665555','888665555','James'],['g2','John','333445555','333445555','Franklin'],['gone','James',nul,'','']]],['SELECT E.Fname AS Employee, S.Fname AS Supervisor','ناخذ الاسمين بس، ونعطيهم أسماء جديدة بـ AS.',['Employee','Supervisor'],[['g1','Franklin','James'],['g2','John','Franklin']]]]},
+{id:'L13',p:'L',db:'co9',tb:['EMPLOYEE'],t:'متى يتقاعدون؟',en:"Show Fname, Lname, Salary and the date each employee turns 60 (as Retirement_Date), for employees whose address contains 'Houston, TX' and whose salary is between 25000 and 45000.",ar:'شرطين على الصف، ومعهم حساب على التاريخ.',
+ a:"SELECT Fname, Lname, Salary, (Bdate + INTERVAL '60 years') AS Retirement_Date|FROM COMPANY.EMPLOYEE|WHERE Address LIKE '%Houston, TX%'|AND Salary BETWEEN 25000 AND 45000;",x:["WHERE Address = 'Houston, TX'"],
+ h:["في PostgreSQL نجمع مدة على تاريخ كذا: `Bdate + INTERVAL '60 years'`. والبحث داخل النص بـ `LIKE` و`%`.","SELECT ____, ____, ____, (Bdate + INTERVAL '____') AS Retirement_Date\nFROM COMPANY.EMPLOYEE\nWHERE Address LIKE '%____%'\nAND Salary BETWEEN ____ AND ____;"],
+ w:"James راح لأن راتبه 55000 برا المدى. وكتابة `INTERVAL '60 years'` خاصة بـ PostgreSQL، وتختلف في أنظمة ثانية."},
+{id:'L14',p:'L',db:'co9',tb:['EMPLOYEE','WORKS_ON','PROJECT'],t:'زيادة لفريق ProductX',en:"Show Fname, Lname and the salary after a 10% raise (as Increased_Sal) for every employee who works on the project 'ProductX'.",ar:'نعرض الراتب بعد الزيادة بس، بدون ما نغيره في الجدول.',
+ a:"SELECT E.Fname, E.Lname, 1.1 * E.Salary AS Increased_Sal|FROM COMPANY.EMPLOYEE E, COMPANY.WORKS_ON W, COMPANY.PROJECT P|WHERE E.Ssn = W.Essn AND W.Pno = P.Pnumber AND P.Pname = 'ProductX';",x:["WHERE P.Pname = 'ProductX';"],
+ h:['نحتاج ثلاثة جداول: الموظف، و`WORKS_ON` في النص، والمشروع. ثلاث جداول معناها شرطين ربط.',"SELECT E.____, E.____, ____ * E.Salary AS Increased_Sal\nFROM COMPANY.EMPLOYEE E, COMPANY.WORKS_ON W, COMPANY.PROJECT P\nWHERE E.____ = W.____ AND W.____ = P.____\nAND P.Pname = '____';"],
+ w:'الحساب داخل `SELECT` يظهر في الناتج بس. لو نبي نغير الراتب فعلًا نستخدم `UPDATE`.'},
+{id:'L15',p:'L',db:'co9',tb:['EMPLOYEE','DEPARTMENT','PROJECT','WORKS_ON'],t:'مشاريع لها علاقة بـ Smith',en:"List the project numbers of projects that involve an employee whose last name is 'Smith', either as a manager of the department that controls the project, or as a worker on it. Use UNION.",ar:'مجموعتين ندمجهم: مشاريع يديرها Smith، ومشاريع يشتغل عليها.',
+ a:"(SELECT P.Pnumber|FROM COMPANY.PROJECT P, COMPANY.DEPARTMENT D, COMPANY.EMPLOYEE E|WHERE P.Dnum = D.Dnumber AND D.Mgr_ssn = E.Ssn AND E.Lname = 'Smith')|UNION|(SELECT W.Pno|FROM COMPANY.WORKS_ON W, COMPANY.EMPLOYEE E|WHERE W.Essn = E.Ssn AND E.Lname = 'Smith');",x:['UNION ALL'],
+ h:['اكتبي كل `SELECT` لحالها: الأولى عن طريق مدير القسم، والثانية عن طريق `WORKS_ON`. وبينهم `UNION`.',"(SELECT P.____\nFROM COMPANY.PROJECT P, COMPANY.DEPARTMENT D, COMPANY.EMPLOYEE E\nWHERE P.____ = D.____ AND D.____ = E.____ AND E.Lname = '____')\nUNION\n(SELECT W.____\nFROM COMPANY.WORKS_ON W, COMPANY.EMPLOYEE E\nWHERE W.____ = E.____ AND E.Lname = '____');"],
+ w:'`UNION` تشيل المكرر، و`UNION ALL` تخليه. ولازم الجزئين يكون فيهم نفس عدد الأعمدة وأنواع متوافقة.',
+ fr:[['(SELECT P.Pnumber ... D.Mgr_ssn = E.Ssn AND E.Lname = \'Smith\')','الجزء الأول: Smith مو مدير لأي قسم، فما يطلع ولا صف.',['Pnumber'],[]],['(SELECT W.Pno ... W.Essn = E.Ssn AND E.Lname = \'Smith\')','الجزء الثاني: Smith يشتغل على المشروع 1.',['Pno'],[['g2',1]]],['UNION','ندمج الجزئين ونشيل المكرر. اسم العمود ينأخذ من الجزء الأول.',['Pnumber'],[['g2',1]]]]},
+{id:'L16',p:'L',db:'co10',tb:['DEPTS_INFO'],t:'نشوف اللي عبيناه',en:'Show everything in the table COMPANY.DEPTS_INFO.',ar:'نتأكد إن الـ bulk loading اشتغل.',
+ a:'SELECT *|FROM COMPANY.DEPTS_INFO;',x:['FROM COMPANY.DEPARTMENT;'],h:['كل الأعمدة معناها `*`.','SELECT __\nFROM ____;'],w:'نفس ناتج ملف المعمل: Headquarters موظف واحد و 55000، و Research موظفين و 70000.'});
+M.push(
+['L','In `CREATE TABLE COMPANY.EMPLOYEE (...)`, what is COMPANY?','The schema that contains the table','The name of the table','The owner of the primary key','A column of the table','الاسم اللي قبل النقطة هو الـ schema، واللي بعدها الجدول.'],
+['L','Dno is defined as `INT DEFAULT 1`. A row is inserted with an explicit NULL for Dno. What is stored?','NULL','1','0','The insert is rejected','الـ default يشتغل بس إذا ما ذكرنا العمود. هنا كتبنا `NULL` بأنفسنا، والعمود يسمح فيها.'],
+['L','Which Dnumber is rejected by `CHECK (Dnumber > 0 AND Dnumber < 21)`?','21','20','1','5','الشرط أقل من 21 تمامًا، فآخر رقم مسموح 20.'],
+['L','The primary key of WORKS_ON is (Essn, Pno). Which of these is allowed?','The same employee on two different projects','The same employee twice on the same project','A row with no project number','A row whose employee does not exist','المفتاح المركب يمنع تكرار الزوج كامل، مو تكرار كل عمود لحاله.'],
+['L','In the self-join `WHERE E.Super_ssn = S.Ssn`, why is James missing from the Employee column?','His Super_ssn is NULL','He has the highest salary','He is a department manager','His Ssn appears twice','`NULL` ما يساوي أي قيمة، فشرط الربط ما يتحقق لصفه.']);
+P={A:P0.A,B:P0.B,C:P0.C,X:P0.X,L:'معمل COMPANY',Z:P0.Z};
 /* ---------- state ---------- */
 let S={cur:'a',done:{},help:{},draft:{},quiz:{}},SQL=null,view=null;
 try{Object.assign(S,JSON.parse(localStorage.getItem('sqlshop')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('sqlshop',JSON.stringify(S))}catch(e){}};
-const q=()=>Q.find(z=>z.id===S.cur)||Q[0],setOf=z=>z.p==='X'?'store':'shop',ansOf=z=>z.a.replaceAll('|','\n');
+const q=()=>Q.find(z=>z.id===S.cur)||Q[0],setOf=z=>z.db||(z.p==='X'?'store':'shop'),ansOf=z=>z.a.replaceAll('|','\n');
+/* SQLite ما يعرف بعض كتابة PostgreSQL اللي في المعمل، فنحولها قبل التشغيل */
+const tr=(z,s)=>{if(z.p!=='L')return s;
+ s=s.replace(/'(?:[^']|'')*'|\bCOMPANY\s*\.\s*/gi,m=>m[0]==="'"?m:'')
+  .replace(/\bCREATE\s+SCHEMA\s+(\w+)/gi,'CREATE TABLE schema_$1(x)')
+  .replace(/([\w.]+)\s*\+\s*INTERVAL\s*'\s*(\d+)\s*(year|month|day)s?\s*'/gi,"datetime($1,'+$2 $3s')");
+ if(/^\s*\(\s*SELECT\b/i.test(s)){let d=0,o='',q=false;for(const c of s){if(c==="'")q=!q;if(!q&&c==='('&&!d++){o+=' ';continue}if(!q&&c===')'&&!--d){o+=' ';continue}o+=c}s=o.trim()}
+ else s=s.replace(/\b(UNION(?:\s+ALL)?|INTERSECT|EXCEPT)\s*\(\s*(SELECT[\s\S]*)\)\s*;?\s*$/i,'$1 $2');
+ return s};
+{const L=Q.filter(z=>z.p==='L'),st=L.slice(1,11).map(z=>tr(z,ansOf(z))),alt=`INSERT INTO EMPLOYEE VALUES('Jennifer','S','Wallace','987654321','1941-06-20','291 Berry, Bellaire, TX','F',43000,'888665555',5),('Ahmad','V','Jabbar','987987987','1969-03-29','980 Dallas, Houston, TX','M',25000,'987654321',1),('Joyce','A','English','453453453','1972-07-31','5631 Rice, Houston, TX','F',45000,'333445555',5),('Alicia','J','Zelaya','999887777','1968-01-19','12 Elm, Houston, TX','F',24000,'987654321',1);INSERT INTO DEPARTMENT VALUES('Testing',7,'123456789','1995-01-01');INSERT INTO PROJECT VALUES('ProductY',2,'Sugarland',5),('ProductT',7,'Houston',7),('ProductU',8,'Houston',7);INSERT INTO WORKS_ON VALUES('123456789',2,7.5),('123456789',7,3),('453453453',1,20),('987987987',2,35);`;
+ for(let n=0;n<=10;n++)DB['co'+n]={schema:'',data:st.slice(0,n).join(''),alt:n<9?'':alt+(n>9?"INSERT INTO DEPTS_INFO VALUES('Testing',4,100);":'')}}
 /* ---------- engine ---------- */
 const make=(z,alt)=>{const d=new SQL.Database(),s=DB[setOf(z)];d.run('PRAGMA foreign_keys=ON;'+s.schema+s.data+(alt?s.alt:'')+(z.pre||''));return d};
 const state=d=>{const o={};for(const [n,ty] of (d.exec("SELECT name,type FROM sqlite_master WHERE type IN('table','view') AND name NOT LIKE 'sqlite_%'")[0]?.values||[])){
  const cols=d.exec(`PRAGMA table_info("${n}")`)[0]?.values.map(c=>({n:c[1],t:c[2]}))||[],rows=d.exec(`SELECT * FROM "${n}"`)[0]?.values||[];o[n.toUpperCase()]={name:n,view:ty==='view',cols,rows}}return o};
 const num=v=>typeof v==='number'?Math.round(v*1e4)/1e4:v,key=r=>JSON.stringify(r.map(num));
 const same=(a,b,ord)=>{a=a.map(key);b=b.map(key);if(!ord){a.sort();b.sort()}return a.length===b.length&&a.every((v,i)=>v===b[i])};
-const cn=t=>t.toUpperCase().replace(/\s/g,'');
+const cn=t=>t.toUpperCase().replace(/\s/g,'').replace(/^INTEGER$/,'INT');
 const sameState=(a,b)=>{const k=Object.keys(b);return Object.keys(a).length===k.length&&k.every(n=>a[n]&&a[n].view===b[n].view&&a[n].cols.length===b[n].cols.length&&(b[n].view||b[n].cols.every((c,i)=>c.n.toUpperCase()===a[n].cols[i].n.toUpperCase()&&cn(c.t)===cn(a[n].cols[i].t)))&&same(a[n].rows,b[n].rows))};
 const split=s=>{const o=[];let d=0,c='';for(const ch of s){if(ch==='(')d++;if(ch===')')d--;if(ch===','&&!d){o.push(c);c=''}else c+=ch}o.push(c);return o.map(v=>v.trim())};
 const lint=sql=>{const bare=sql.replace(/--.*$/gm,'').replace(/'[^']*'/g,"''");
@@ -194,6 +293,10 @@ const lint=sql=>{const bare=sql.replace(/--.*$/gm,'').replace(/'[^']*'/g,"''");
  const bad=items.find(i=>!agg.test(i)&&!/SELECT/i.test(i)&&!/^['\d]/.test(i)&&!gs.includes(nm(i)));
  return bad?'العمود `'+bad+'` مكتوب في `SELECT` بدون aggregate، ومو موجود في `GROUP BY`. بعض الأنظمة تمشيها، لكن في SQL القياسي وفي الاختبار تعتبر خطأ.':''};
 const errAr=(m,z)=>{let k;
+ if(z.p==='L'&&/FOREIGN KEY/i.test(m))return'الـ foreign key رفض: فيه قيمة تأشر على صف مو موجود في الجدول الثاني. راجعي الأرقام وترتيب القيم.';
+ if(/CHECK constraint/i.test(m))return'فيه قيمة ما تحقق شرط الـ `CHECK` على الجدول. راجعي القيم وترتيبها.';
+ if(k=m.match(/NOT NULL constraint failed: (.+)/i))return'العمود `'+k[1]+'` ما يقبل `NULL`، ولازم له قيمة.';
+ if(k=m.match(/table (\S+) already exists/i))return'`'+k[1].replace(/^schema_/i,'')+'` موجود من قبل، ما تقدرين تنشئينه مرتين.';
  if(/FOREIGN KEY/i.test(m))return z.id==='f'?'الموظف هذا مو موجود في `EMPLOYEE`. راجعي ترتيب القيم.':'الـ foreign key منعك: فيه صفوف في `SALES` تأشر على اللي تبين تحذفينه أو تضيفين له. ابدئي بالجدول التابع.';
  if(/UNIQUE/i.test(m))return'الـ primary key هذا مستخدم من قبل، وما يتكرر.';
  if(k=m.match(/no such column: (.+)/i))return'ما فيه عمود اسمه `'+k[1]+'`. تأكدي من الاسم أو الـ alias، وإذا هو نص حطيه بين single quotes.';
@@ -206,10 +309,10 @@ const errAr=(m,z)=>{let k;
  if(k=m.match(/values? for (\d+) columns/i)||/has \d+ columns but/i.test(m))return'عدد القيم ما يطابق عدد الأعمدة.';
  return'المحرك رفض الجملة.'};
 function grade(z,raw){
- const sql=raw.replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"'),sel=/^SELECT/i.test(z.a),r={before:null,after:null,res:null,ok:false,msg:''};
+ const sql=tr(z,raw.replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"')),sel=/^\(?SELECT/i.test(z.a),good_=tr(z,ansOf(z)),r={before:null,after:null,res:null,ok:false,msg:''};
  const one=(s,alt)=>{const d=make(z,alt);try{const before=state(d),x=d.exec(s);return{before,res:x[x.length-1]||null,after:state(d)}}finally{d.close()}};
  if(!sql.replace(/--.*$/gm,'').trim()){r.msg='اكتبي الـ query أول، أو خذي تلميح.';return r}
- const good=one(ansOf(z));r.before=good.before;
+ const good=one(good_);r.before=good.before;
  let u;try{u=one(sql)}catch(e){r.err=e.message;r.msg=errAr(e.message,z);const d=make(z);try{d.exec(sql)}catch(_){}r.after=state(d);d.close();return r}
  r.after=u.after;r.res=u.res;r.sel=/^\s*(--.*\n\s*)*(SELECT|WITH)\b/i.test(sql);
  const L=lint(sql);
@@ -225,7 +328,7 @@ function grade(z,raw){
    else r.msg='عدد الصفوف صحيح، لكن فيه قيم غلط. راجعي الـ aggregate أو العمود اللي استخدمتيه.';
    return r}
   let v;try{v=one(sql,1)}catch(e){v=null}
-  if(!v||!same(v.res?.values||[],one(ansOf(z),1).res.values,z.ord)){r.msg='الناتج هنا طابق بالصدفة! جربت الـ query على بيانات ثانية وطلع غلط. فيه شرط ناقص أو قيمة مكتوبة يدويًا. راجعي نص السؤال كلمة كلمة.';return r}
+  if(!v||!same(v.res?.values||[],one(good_,1).res.values,z.ord)){r.msg='الناتج هنا طابق بالصدفة! جربت الـ query على بيانات ثانية وطلع غلط. فيه شرط ناقص أو قيمة مكتوبة يدويًا. راجعي نص السؤال كلمة كلمة.';return r}
  }else{
   if(r.sel){r.msg='`SELECT` تعرض بس وما تغير شي. السؤال يطلب تغيير.';return r}
   if(L&&!/GROUP/.test(L)||L&&z.id==='13'){r.msg=L;return r}
@@ -234,19 +337,20 @@ function grade(z,raw){
    if(sameState(A,B))r.msg='الجملة تنفذت بس ما تغير شي. غالبًا الشرط ما طابق أي صف.';
    else if('rs'.includes(z.id)&&A.SALES)r.msg='البيانات راحت بس الجدول نفسه لسا موجود، أو باقي جدول ما انحذف. المطلوب يختفي الهيكل بعد.';
    else{const bad=[...new Set([...Object.keys(O),...Object.keys(A)])].find(n=>!A[n]||!O[n]||!sameState({[n]:A[n]},{[n]:O[n]}));
-    if(!A[bad])r.msg=O[bad].view?'المطلوب view اسمه `product_revenue`، وما لقيته.':'حذفتي جدول `'+bad+'` وهو المفروض يبقى.';
+    if(!A[bad])r.msg=!B[bad]&&!O[bad].view?(/^SCHEMA_/.test(bad)?'المطلوب schema اسمه `COMPANY`.':'المفروض ينشأ جدول اسمه `'+bad+'`، وما لقيته. راجعي الاسم.'):O[bad].view?'المطلوب view اسمه `product_revenue`، وما لقيته.':'حذفتي جدول `'+bad+'` وهو المفروض يبقى.';
     else if(!O[bad])r.msg='فيه شي زايد: `'+bad+'`. راجعي وش المفروض يبقى.';
     else if(O[bad].view!==A[bad].view)r.msg='المطلوب `VIEW` مو `TABLE`.';
     else if(!O[bad].view&&JSON.stringify(A[bad].cols.map(c=>[c.n.toUpperCase(),cn(c.t)]))!==JSON.stringify(O[bad].cols.map(c=>[c.n.toUpperCase(),cn(c.t)])))r.msg='أعمدة `'+bad+'` ما تطابق المطلوب. راجعي اسم العمود ونوعه.';
     else if(A[bad].rows.length!==O[bad].rows.length)r.msg=`جدول \`${bad}\` صار فيه ${A[bad].rows.length} صفوف، والمفروض ${O[bad].rows.length}. راجعي الشرط.`;
     else r.msg='فيه قيم في `'+bad+'` ما تطابق المطلوب. شوفي الجدول تحت وقارنيه بالسؤال (الحروف الكبيرة والصغيرة تفرق).'}
    return r}
-  let ok=false;try{ok=sameState(one(sql,1).after,one(ansOf(z),1).after)}catch(e){}
+  let ok=false;try{ok=sameState(one(sql,1).after,one(good_,1).after)}catch(e){}
   if(!ok){r.msg='الناتج هنا طابق بالصدفة، لكن على بيانات ثانية يطلع غلط. استخدمي الشرط اللي في نص السؤال نفسه.';return r}
  }
+ for(const [p,must,m] of z.pr||[]){const d=make(z);let ok=true;try{d.exec(sql);d.exec(p)}catch(e){ok=false}finally{d.close()}if(ok!==!!must){r.msg=m;return r}}
  r.ok=true;return r}
 /* ---------- drawing ---------- */
-const LOOK={1:['#2f6fed','#c98d63',0],2:['#d81e58','#eec09a',1],3:['#0b8f6a','#d9a577',1],4:['#f07a13','#b87a50',2]};
+const LOOK={m1:['#2f6fed','#c98d63',0],m2:['#f07a13','#b87a50',2],m3:['#0b8f6a','#eec09a',0],f1:['#d81e58','#eec09a',1],1:['#2f6fed','#c98d63',0],2:['#d81e58','#eec09a',1],3:['#0b8f6a','#d9a577',1],4:['#f07a13','#b87a50',2]};
 const face=(id,i)=>{const [c,s,k]=LOOK[id]||LOOK[i%4+1];return`<svg class="who" viewBox="0 0 84 84" aria-hidden="true"><path d="M6 84c0-22 14-30 36-30s36 8 36 30z" fill="${c}"/><path d="M42 54c22 0 36 8 36 30H56z" fill="#0002"/>${k===1?`<path d="M18 62C12 20 26 6 42 6s30 14 24 56c-14 8-34 8-48 0z" fill="${c}"/><path d="M42 6c16 0 30 14 24 56-6 3-10 5-15 5z" fill="#0002"/>`:`<rect x="35" y="46" width="14" height="14" fill="${s}"/>`}<ellipse cx="42" cy="34" rx="16" ry="19" fill="${s}"/>${k===0?'<path d="M24 34C20 10 32 6 42 6s22 4 18 28c-3-10-6-13-18-13s-15 3-18 13z" fill="#2a1a14"/><path d="M32 46q10 9 20 0-2 9-10 9t-10-9z" fill="#2a1a14"/>':k===2?'<path d="M25 32C22 8 62 8 59 32c-4-9-8-10-17-10s-13 1-17 10z" fill="#4a2c1c"/>':''}<circle cx="36" cy="34" r="2.2" fill="#1d1a3a"/><circle cx="48" cy="34" r="2.2" fill="#1d1a3a"/><path d="M36 42q6 5 12 0" stroke="#1d1a3a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`};
 const fmt=v=>v===null?'NULL':typeof v==='number'?String(Math.round(v*100)/100):v;
 function stage(z,b,a,r){
@@ -254,6 +358,12 @@ function stage(z,b,a,r){
  const names=r?.ok&&r.res&&r.sel?new Set(r.res.values.flat().map(String)):null;
  if(store){const P=(a.PRODUCTS||b.PRODUCTS).rows,has=names&&P.some(p=>names.has(p[1]));
   el.innerHTML=P.map(p=>`<div class="item ${p[2]==='Furniture'?'f':''} ${has&&!names.has(p[1])?'dim':''}">${esc(p[1])}<b>${esc(fmt(p[3]))}</b><small>${esc(p[2])}</small></div>`).join('');return}
+ if(z.p==='L'){const T=a.EMPLOYEE,rows=T?.rows||[],ix=n=>T.cols.findIndex(c=>c.n.toUpperCase()===n),box=t=>el.innerHTML=`<div class="empty">${t}</div>`;
+  if(!T)return box(a.SCHEMA_COMPANY?'الـ schema جاهز وفاضي، ينتظر الجداول.':'الشركة لسا ما انبنت: ما فيه ولا جدول.');
+  if(!rows.length)return box('جدول EMPLOYEE جاهز، وما فيه موظفين للحين.');
+  const [f,s,sal,sup,dn,sx]=['FNAME','SSN','SALARY','SUPER_SSN','DNO','SEX'].map(ix),old=b.EMPLOYEE?.rows||[],has=names&&rows.some(e=>names.has(String(e[f]))),mx=Math.max(1,...rows.map(e=>+e[sal]||0));let m=0;
+  el.innerHTML=rows.map(e=>{const boss=rows.find(v=>v[s]===e[sup]&&e[sup]!==null),h=Math.max(48,150*(+e[sal]||0)/mx);
+   return`<div class="emp ${has&&!names.has(String(e[f]))?'dim':''}"><div class="slips"><div class="slip pay ${old.some(o=>o[s]===e[s])?'':'new'}" data-h="${h}" style="height:${h}px">${esc(fmt(e[sal]))}<small>Salary</small></div></div>${face(e[sx]==='F'?'f1':'m'+(m++%3+1),0)}<div class="desk">${esc(e[f])}<small>Dno ${esc(fmt(e[dn]))}</small><small>${boss?'Supervisor: '+esc(boss[f]):'No supervisor'}</small></div></div>`}).join('');return}
  const E=a.EMPLOYEE,X=a.SALES,eb=b.EMPLOYEE?.rows||[],sb=b.SALES?.rows||[];
  if(!E&&!X){el.innerHTML='<div class="empty">المتجر اختفى: الجدولين انحذفوا بالكامل.</div>';return}
  const ids=[...new Set([...eb,...(E?.rows||[])].map(e=>e[0]))],max=Math.max(500,...(X?.rows||[]).map(s=>+s[2]||0));
@@ -267,15 +377,17 @@ function stage(z,b,a,r){
  requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll('.slip').forEach(s=>s.style.height=s.dataset.h+'px')))}
 const tbl=(cols,rows)=>`<div class="scroll"><table class="d"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
 const cells=r=>r.map(v=>`<td>${esc(fmt(v))}</td>`).join('');
-function tables(b,a){$('two').className=b.PRODUCTS||a.PRODUCTS?'wide':'';$('two').innerHTML=[...new Set([...Object.keys(b),...Object.keys(a)])].map(n=>{const x=b[n],y=a[n];
+function tables(b,a){const tb=q().tb,ch=n=>!a[n]||!b[n]||JSON.stringify(a[n])!==JSON.stringify(b[n]);
+ $('two').className=tb||b.PRODUCTS||a.PRODUCTS?'wide':'';$('two').innerHTML=[...new Set([...(tb||[]).filter(n=>a[n]||b[n]),...Object.keys(b),...Object.keys(a)])].filter(n=>!tb||tb.includes(n)||ch(n)).sort((x,y)=>tb?ch(y)-ch(x):0).map(n=>{const x=b[n],y=a[n];
  if(!y)return`<div class="tb"><h4><s>${esc(x.name)}</s></h4><p>الجدول انحذف بالكامل.</p></div>`;
+ if(/^SCHEMA_/.test(n))return`<div class="tb"><h4>SCHEMA ${esc(y.name.slice(7))}</h4><p>موجود وفاضي.</p></div>`;
  const rows=y.rows.map(r=>{const o=x?.rows.find(v=>v[0]===r[0]);if(!x)return`<tr>${cells(r)}</tr>`;if(!o)return`<tr class="new">${cells(r)}</tr>`;
   return'<tr>'+r.map((v,i)=>i<x.cols.length&&y.cols[i].n===x.cols[i].n&&num(v)!==num(o[i])?`<td class="new"><s>${esc(fmt(o[i]))}</s>${esc(fmt(v))}</td>`:`<td${i>=x.cols.length?' class="new"':''}>${esc(fmt(v))}</td>`).join('')+'</tr>'}).join('')
   +(x?x.rows.filter(o=>!y.rows.some(r=>r[0]===o[0])).map(o=>`<tr class="gone">${cells(o.slice(0,y.cols.length))}</tr>`).join(''):'');
  return`<div class="tb"><h4>${esc(y.name)}${y.view?' (view)':''}</h4>${tbl(y.cols.map(c=>c.n),rows)}</div>`}).join('')}
 /* step-by-step view for Part A */
 let sn=0;
-function steps(z){const el=$('steps');el.hidden=!z.st;if(!z.st)return;
+function steps(z){const el=$('steps');el.hidden=!z.st&&!z.fr;if(el.hidden)return;if(z.fr)return frames(z,z.fr.map(([c,t,h,r])=>[c,t,h,r.map(([k,...v])=>`<tr class="${k}">${cells(v)}</tr>`).join('')||`<tr><td>ولا صف</td></tr>`]));
  const N={1:'Ali',2:'Sara',3:'Nora'},R=[[101,1,100],[102,1,200],[103,2,300],[104,2,500],[105,3,100]],o=z.st,jn=o.join;
  const gr=[1,2,3].map(e=>{const v=R.filter(r=>r[1]===e).map(r=>r[2]);return{e,v,avg:v.reduce((a,b)=>a+b)/v.length}});
  const row=(c,v)=>`<tr class="${c}">${cells(v)}</tr>`,c0=['SaleID','EmpID','Amount'];
@@ -286,7 +398,8 @@ function steps(z){const el=$('steps');el.hidden=!z.st;if(!z.st)return;
  const val=g=>{const v=jn?[g.e,N[g.e],g.avg]:[g.e,Math.max(...g.v),Math.min(...g.v),g.avg];if(o.cnt)v.push(g.v.length);return v};
  f.push(['Aggregate functions','كل مجموعة تنضغط في صف واحد. مثال: متوسط علي = (100 + 200) / 2 = 150.',cols,gr.map(g=>row('g'+g.e,val(g))).join('')]);
  if(o.min){f.push([`HAVING AVG(S.Amount) > ${o.min}`+(o.cnt?` AND COUNT(S.SaleID) >= ${o.cnt}`:''),'المجموعة اللي ما تحقق الشرط تطلع من الناتج.',cols,gr.map(g=>row(g.avg>o.min&&(!o.cnt||g.v.length>=o.cnt)?'g'+g.e:'gone',val(g))).join('')])}
- sn=Math.min(sn,f.length-1);const s=f[sn];
+ frames(z,f)}
+function frames(z,f){const el=$('steps');sn=Math.min(sn,f.length-1);const s=f[sn];
  el.innerHTML=`<h2 style="font-size:26px">كيف ينفذها الـ DBMS؟</h2><div class="row"><button id="sp" ${sn?'':'disabled'}>السابق</button><button class="go" id="sx" ${sn<f.length-1?'':'disabled'}>الخطوة الجاية</button><span>${sn+1} من ${f.length}</span></div><pre>${esc(s[0])}</pre><p>${md(s[1])}</p><div style="max-width:620px">${tbl(s[2],s[3])}</div>`;
  $('sp').onclick=()=>{sn--;steps(z)};$('sx').onclick=()=>{sn++;steps(z)}}
 /* ---------- UI ---------- */
@@ -302,6 +415,7 @@ function help(){const z=q(),h=S.help[z.id]||{};
  if($('again'))$('again').onclick=()=>{S.help[z.id]={};S.draft[z.id]='';$('sql').value='';save();help();$('sql').focus()}}
 function show(){const z=q();view=null;$('train').hidden=false;$('quiz').hidden=true;nav();sn=0;
  $('ask').innerHTML=`<h2>${esc(z.t)}</h2><p class="en">${z.p==='X'?'':z.id+') '}${esc(z.en)}</p><p class="ar">${esc(z.ar)}</p>`;
+ $('spec').innerHTML=z.sp?`<h3>المطلوب</h3>${tbl(z.sp[0],z.sp[1].map(r=>`<tr>${cells(r)}</tr>`).join(''))}`:'';
  $('sql').value=S.draft[z.id]||'';$('result').innerHTML='';const v=$('verdict');v.className='';v.innerHTML='<p>الجداول تحت هي البيانات الأصلية. اكتبي وشغّلي، وعادي تغلطين: كل تشغيل يبدأ من جديد.</p>';
  help();steps(z);if(SQL){const d=make(z),s=state(d);d.close();stage(z,s,s);tables(s,s)}else $('stage').innerHTML='<div class="empty">نجهز المتجر…</div>';save()}
 function run(){const z=q();if(!SQL)return;const r=grade(z,$('sql').value),v=$('verdict'),h=S.help[z.id]||{};
