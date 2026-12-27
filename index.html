@@ -488,7 +488,7 @@ const open=auto=>{let rate=0;
  d.showModal()};
 if(/\.github\.io$/.test(location.hostname)){b.hidden=false;b.onclick=()=>open(false);
  let seen=false;try{seen=localStorage.getItem('sqlshop_fb');localStorage.setItem('sqlshop_fb','1')}catch(e){seen=true}
- if(!seen)setTimeout(()=>{const a=document.activeElement;if(!d.open&&!(a&&a.id==='sql'))open(true)},4000)}
+ if(!seen)setTimeout(()=>{const a=document.activeElement;if(!d.open&&!(a&&a.id==='sql'))open(true)},400)}
 }
 </script>
 <img src="https://hits.sh/shortttti.github.io/sql-shop.svg" alt="" width="1" height="1" referrerpolicy="no-referrer" loading="eager" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-hidden="true">
