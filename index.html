@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>متجر SQL</title>
+<meta name="description" content="تمارين SQL تفاعلية لمقرر COE 295: اكتبي الـ query وشوفي وش يصير في المتجر.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17152b);--ink:light-dark(#1d1a3a,#f4f1ff);--wall:light-dark(#ffd23f,#3b2f7a);--soft:light-dark(#f4f1fb,#262244);--line:light-dark(#1d1a3a,#6a62a8);--hot:light-dark(#d81e58,#ff6f9c);--ok:light-dark(#0b7a53,#5fe0ae);--sub:light-dark(#57527a,#bdb6e2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo Bhaijaan 2","IBM Plex Sans Arabic",sans-serif;font-weight:800;line-height:1.15;margin:0}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+button{font:600 16px "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:6px 16px;cursor:pointer}
+button:hover{background:var(--soft)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button.go{background:var(--hot);border-color:var(--hot);color:light-dark(#fff,#1d1a3a)}
+code,pre,textarea{font-family:"IBM Plex Mono",Consolas,monospace;direction:ltr}
+code{display:inline-block;max-width:100%;line-height:1.5;background:var(--soft);border-radius:5px;padding:1px 5px;font-size:.92em;overflow-wrap:anywhere}
+pre{background:#1d1a3a;color:#fff;border-radius:12px;padding:14px;margin:8px 0;overflow-x:auto;text-align:left;font-size:15px;line-height:1.6}
+.scroll{overflow-x:auto;direction:ltr}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* data tables: plain academic look */
+table.d{border-collapse:collapse;font:18px/1.35 "Times New Roman",Times,serif;direction:ltr;background:var(--bg);width:100%}
+.d th,.d td{border:1px solid var(--line);padding:5px 10px;text-align:center;white-space:nowrap}.d th{font-weight:700}
+.d .new td,.d td.new{color:var(--ok);font-weight:700}.d .gone td{color:var(--hot);text-decoration:line-through}.d s{color:var(--hot);margin-right:6px;font-weight:400}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header .in{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding-block:14px}
+header h1{font-size:34px}header p{margin:0;color:var(--sub);font-size:15px}
+#score{display:flex;gap:10px;align-items:center;font-weight:600}
+#bar{width:130px;height:12px;border-radius:9px;background:var(--soft);border:2px solid var(--line);overflow:hidden}#bar i{display:block;height:100%;background:var(--hot);width:0}
+#parts{display:flex;flex-wrap:wrap;gap:8px}#parts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#qs{display:flex;flex-wrap:wrap;gap:6px;padding-block:12px}
+#qs button{width:44px;padding:0;border-radius:50%;direction:ltr}#qs button.quiz{width:auto;padding:0 16px;border-radius:22px}
+#qs button.ok{background:var(--ok);border-color:var(--ok);color:light-dark(#fff,#1d1a3a)}#qs button[aria-current=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--hot)}
+</style>
+<header><div class="in"><div><h1>متجر SQL</h1><p>تمارين <bdi>COE 295</bdi>: اكتبي الـ query وشوفي وش يصير في المتجر</p></div>
+<div id="score"><span id="stars">0 نجمة</span><div id="bar"><i></i></div></div></div>
+<div class="in"><div id="parts"></div><div id="qs"></div></div></header>
+
+<main id="train">
+<style>
+#shop{background:var(--wall);overflow:hidden}
+#shop .in{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-top:24px}
+#ask h2{font-size:clamp(24px,3.2vw,34px)}#ask .en{direction:ltr;text-align:left;font-weight:600;font-size:18px;line-height:1.5;margin:12px 0 0}
+#ask .ar{margin:8px 0 0}#ask .note{font-size:15px;margin:8px 0 0}
+#stage{display:flex;align-items:flex-end;justify-content:center;gap:8px;direction:ltr;min-height:270px}
+.emp{flex:0 1 170px;display:flex;flex-direction:column;align-items:center;transition:opacity .4s}
+.emp.dim{opacity:.28}.emp.out{animation:out 1.2s .3s forwards}
+.slips{display:flex;align-items:flex-end;justify-content:center;gap:5px;position:relative;width:100%}
+.slip{background:#fff;color:#1d1a3a;width:46px;font:600 14px/1.2 "IBM Plex Mono",monospace;text-align:center;padding-top:5px;clip-path:polygon(0 5px,12.5% 0,25% 5px,37.5% 0,50% 5px,62.5% 0,75% 5px,87.5% 0,100% 5px,100% 100%,0 100%);transition:height .7s;border-bottom:3px solid #d8d3ec}
+.slip small{display:block;font-size:13px;font-weight:500;color:#57527a}
+.slip.new{animation:pop .6s;background:#c9f7e3}.slip.chg{background:#c9f7e3}.slip.gone{background:#ffc2d4;animation:out 1.2s .4s forwards}
+.avg{position:absolute;inset-inline:4px;border-top:3px dashed #d81e58}
+.desk{width:100%;background:#1d1a3a;color:#fff;text-align:center;font-weight:600;padding:8px 2px 14px;border-radius:8px 8px 0 0;margin-top:-6px;position:relative;line-height:1.4}
+.desk small{display:block;font-size:13px;color:#ffd23f}
+.who{width:84px;display:block}
+.item{flex:0 1 130px;background:#fff;color:#1d1a3a;border-radius:10px 10px 0 0;text-align:center;padding:12px 4px;line-height:1.35;font-size:15px;transition:opacity .4s}.item b{display:block;font-size:20px}.item.f{background:#c9ecff}.item.dim{opacity:.3}.item small{font-size:13px}
+.empty{align-self:center;background:#1d1a3a;color:#fff;padding:14px 20px;border-radius:12px;direction:rtl}
+#stage.shelf{flex-wrap:wrap;align-items:stretch;min-height:0;padding-bottom:20px}#stage.shelf .item{border-radius:10px;flex-basis:120px}
+@keyframes pop{from{transform:translateY(-60px);opacity:0}}@keyframes out{to{transform:translateY(-50px) rotate(9deg);opacity:0}}
+@media(min-width:900px){#shop .in{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}#stage{min-height:330px;align-self:end}}
+@media(max-width:480px){.slip{width:36px;font-size:13px}.who{width:66px}}
+</style>
+<section id="shop"><div class="in"><div id="ask"></div><div id="stage"></div></div></section>
+<style>
+#work{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;padding-block:24px 40px}
+@media(min-width:900px){#work{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#sql{display:block;width:100%;min-height:150px;background:#1d1a3a;color:#fff;caret-color:#ffd23f;border:0;border-radius:12px;padding:14px;font-size:17px;line-height:1.6;resize:vertical;text-align:left}
+#sql::placeholder{color:#a9a3cf}#work h3{font-size:21px;margin-bottom:8px}
+#tools{margin:10px 0}#chips{direction:ltr;margin:10px 0}#chips button{font:500 15px "IBM Plex Mono",monospace;text-align:left}#chips button.used{opacity:.4}
+#help{display:grid;gap:8px}.tip{background:var(--soft);border-radius:12px;padding:12px 14px}.tip p{margin:0}
+#verdict{border-radius:12px;padding:14px;background:var(--soft);margin-bottom:14px}#verdict.y{background:var(--ok);color:light-dark(#fff,#1d1a3a)}#verdict.n{background:var(--hot);color:light-dark(#fff,#1d1a3a)}
+#verdict h3{margin:0 0 4px}#verdict p{margin:4px 0}#verdict code{background:#0003}#verdict button{margin-top:8px}
+.tb{margin-bottom:16px}.tb h4{margin:0 0 4px;direction:ltr;text-align:left;font:700 18px "Times New Roman",serif}
+#two{display:grid;gap:0 18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+#two.wide{grid-template-columns:minmax(0,1fr)}
+#steps{padding-block:0 44px}.gr td{border-width:1px}.g1 td{background:light-dark(#cfe8ff,#1f4a73)}.g2 td{background:light-dark(#ffd3e0,#7a2546)}.g3 td{background:light-dark(#cdf3e3,#17614a)}
+#steps .row{margin:12px 0}
+</style>
+<section class="in" id="work"><div>
+<h3><label for="sql">اكتبي الـ SQL هنا</label></h3>
+<textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="SELECT ..."></textarea>
+<div class="row" id="tools"><button class="go" id="run" disabled>المحرك يجهز…</button><button id="hint">تلميح</button><button id="parts2">قطع جاهزة</button><button id="ans">الحل</button><button id="clr">امسحي</button></div>
+<div class="row" id="chips" hidden></div><div id="help"></div></div>
+<div><div id="verdict" aria-live="polite"></div><div id="result"></div><div id="two"></div></div></section>
+<section class="in" id="steps" hidden></section>
+</main>
+
+<main id="quiz" hidden>
+<style>
+#quiz{background:var(--wall);padding-block:30px 50px}#quiz .card{max-width:760px;margin:auto}
+#quiz .q{direction:ltr;text-align:left;font-size:20px;font-weight:600;line-height:1.5;margin:14px 0}
+#opts{display:grid;gap:10px;direction:ltr}#opts button{text-align:left;font-weight:400;font-size:17px;padding:12px 16px;display:flex;gap:12px;align-items:baseline}#opts button:disabled{opacity:1}
+#opts .y{background:var(--ok);border-color:var(--ok);color:light-dark(#fff,#1d1a3a)}#opts .n{background:var(--hot);border-color:var(--hot);color:light-dark(#fff,#1d1a3a)}
+#opts button code{background:none;padding:0}#ex{background:var(--bg);border-radius:12px;padding:14px 16px;margin-top:14px}#ex p{margin:0 0 10px}#quiz h2{font-size:32px}
+</style>
+<div class="in"><div class="card" id="qz"></div></div></main>
+<footer class="in" style="padding-block:20px 40px;color:var(--sub);font-size:15px">الأسئلة a إلى s وحلولها من ملف <bdi>SQL Practice Exercises</bdi> حق المقرر. قسم «تدريب إضافي» أفكاره وجداوله من <a style="color:inherit" href="https://www.geeksforgeeks.org/sql/sql-exercises/">GeeksforGeeks SQL Exercises</a> بصياغة جديدة وصفوف مضافة. المحرك SQLite داخل المتصفح، وكل سؤال يبدأ من البيانات الأصلية.</footer>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+/* ---------- data ---------- */
+const DB={
+shop:{schema:`CREATE TABLE EMPLOYEE(EmpID INT PRIMARY KEY,EName VARCHAR(50));CREATE TABLE SALES(SaleID INT PRIMARY KEY,EmpID INT,Amount DECIMAL(10,2),FOREIGN KEY(EmpID) REFERENCES EMPLOYEE(EmpID));`,
+ data:`INSERT INTO EMPLOYEE VALUES(1,'Ali'),(2,'Sara'),(3,'Nora');INSERT INTO SALES VALUES(101,1,100),(102,1,200),(103,2,300),(104,2,500),(105,3,100);`,
+ alt:`INSERT INTO EMPLOYEE VALUES(5,'Lama'),(6,'Huda'),(7,'Reem');INSERT INTO SALES VALUES(201,5,900),(202,6,200),(203,6,200),(204,7,50),(205,7,150),(206,2,100),(207,3,300);`},
+store:{schema:`CREATE TABLE products(product_id INT PRIMARY KEY,product_name VARCHAR(100),category VARCHAR(50),unit_price DECIMAL(10,2));CREATE TABLE sales(sale_id INT PRIMARY KEY,product_id INT,quantity_sold INT,sale_date DATE,total_price DECIMAL(10,2),FOREIGN KEY(product_id) REFERENCES products(product_id));`,
+ data:`INSERT INTO products VALUES(101,'Laptop','Electronics',500),(102,'Smartphone','Electronics',300),(103,'Headphones','Electronics',30),(104,'Keyboard','Electronics',20),(105,'Mouse','Electronics',15),(106,'Desk','Furniture',150),(107,'Chair','Furniture',80);INSERT INTO sales VALUES(1,101,5,'2024-01-01',2500),(2,102,3,'2024-01-02',900),(3,103,2,'2024-01-02',60),(4,104,4,'2024-01-03',80),(5,105,6,'2024-01-03',90),(6,101,1,'2024-02-10',500),(7,106,2,'2024-02-10',300);`,
+ alt:`INSERT INTO products VALUES(108,'Phone Stand','Furniture',100),(109,'Lamp','Furniture',10);INSERT INTO sales VALUES(8,108,7,'2024-02-11',700),(9,103,3,'2024-02-11',90);`}};
+const J='FROM EMPLOYEE E JOIN SALES S ON E.EmpID = S.EmpID',G='GROUP BY E.EmpID, E.EName',S3='SELECT E.EmpID, E.EName, AVG(S.Amount)';
+/* p part, t title, en, ar, a answer (| between pieces), x distractor pieces, h hints, w why, pre setup, st step view */
+const Q=[
+{id:'a',p:'A',t:'أعلى وأقل ومتوسط',en:'Find the employee ID and the maximum, minimum, and average sales amount for each employee.',ar:'لكل موظف: رقمه وأعلى مبلغ وأقل مبلغ والمتوسط.',a:'SELECT EmpID, MAX(Amount), MIN(Amount), AVG(Amount)|FROM SALES|GROUP BY EmpID;',x:['ORDER BY EmpID;','FROM EMPLOYEE'],h:['كلمة «for each employee» معناها `GROUP BY` على رقم الموظف. وكل البيانات المطلوبة موجودة في `SALES`، فما نحتاج `JOIN`.','SELECT EmpID, MAX(__), MIN(__), AVG(__)\nFROM ____\nGROUP BY ____;'],w:'`GROUP BY EmpID` يجمع صفوف كل موظف في مجموعة، وبعدها `MAX` و`MIN` و`AVG` تطلع قيمة وحدة لكل مجموعة.',st:{}},
+{id:'b',p:'A',t:'المتوسط مع الاسم',en:'Find the employee ID, name, and average sales amount for each employee.',ar:'نفس فكرة المتوسط، لكن نبي اسم الموظف معه.',a:S3+'|'+J+'|'+G+';',x:['GROUP BY E.EmpID;','FROM SALES S'],h:['الاسم في `EMPLOYEE` والمبلغ في `SALES`، يعني لازم `JOIN` يربطهم بـ `EmpID`.','SELECT E.EmpID, E.EName, AVG(__)\nFROM EMPLOYEE E JOIN SALES S ON ____ = ____\nGROUP BY ____, ____;'],w:'أي عمود عادي تكتبينه في `SELECT` مع aggregate لازم ينكتب في `GROUP BY`. عشان كذا كتبنا `E.EmpID` و`E.EName` مع بعض.',st:{join:1}},
+{id:'c',p:'A',t:'متوسطهم فوق 200',en:'Find the employee ID, name, and average sales amount for employees whose average sales amount is greater than 200.',ar:'بس الموظفين اللي متوسط مبيعاتهم أكبر من 200.',a:S3+'|'+J+'|'+G+'|HAVING AVG(S.Amount) > 200;',x:['WHERE AVG(S.Amount) > 200','WHERE S.Amount > 200'],h:['الشرط على المتوسط، والمتوسط ما ينحسب إلا بعد التجميع. إذن الشرط في `HAVING` مو `WHERE`.','SELECT E.EmpID, E.EName, AVG(__)\nFROM EMPLOYEE E JOIN SALES S ON ____\nGROUP BY ____, ____\nHAVING ____ > 200;'],w:'`WHERE` يفلتر الصفوف قبل التجميع، و`HAVING` يفلتر المجموعات بعده. لو كتبتي `WHERE S.Amount > 200` بتحذفين فواتير قبل حساب المتوسط ويتغير الرقم.',st:{join:1,min:200}},
+{id:'d',p:'A',t:'شرطين على المجموعة',en:'Find the employee ID, name, and average sales amount for employees whose average sales amount is greater than 100 and who have made at least two sales.',ar:'متوسطهم أكبر من 100، وعندهم عمليتين بيع أو أكثر.',a:S3+'|'+J+'|'+G+'|HAVING AVG(S.Amount) > 100 AND COUNT(S.SaleID) >= 2;',x:['HAVING AVG(S.Amount) > 100;','WHERE COUNT(S.SaleID) >= 2'],h:['«at least two» معناها `>= 2`، وعدد المبيعات نجيبه بـ `COUNT`. الشرطين كلهم على المجموعة، فمكانهم `HAVING`.','SELECT ...\nFROM ... JOIN ... ON ...\nGROUP BY ____, ____\nHAVING AVG(__) > 100 AND COUNT(__) >= __;'],w:'في بيانات الدكتورة الشرط الأول لحاله يعطي نفس الناتج بالصدفة، لكن السؤال يطلب الشرطين. لا تنسين `COUNT(S.SaleID) >= 2`.',st:{join:1,min:100,cnt:2}},
+{id:'e',p:'B',t:'موظف جديد',en:'Insert a new employee with ID 4 and name Ahmed.',ar:'أضيفي موظف رقمه 4 واسمه Ahmed.',a:"INSERT INTO EMPLOYEE (EmpID, EName)|VALUES (4, 'Ahmed');",x:['VALUES (4, Ahmed);','UPDATE EMPLOYEE'],h:['صف جديد معناه `INSERT INTO`. النص ينكتب بين single quotes.',"INSERT INTO ____ (____, ____)\nVALUES (__, '____');"],w:'ترتيب القيم في `VALUES` لازم يطابق ترتيب الأعمدة. الأرقام بدون quotes والنصوص بينها.'},
+{id:'f',p:'B',t:'فاتورة لأحمد',en:'Insert a new sale with sale ID 106, employee ID 4, and an amount of 250. Assume question (e) has been executed.',ar:'أضيفي عملية بيع لأحمد. هنا أحمد موجود لأن السؤال e تنفذ.',a:'INSERT INTO SALES (SaleID, EmpID, Amount)|VALUES (106, 4, 250);',x:['VALUES (4, 106, 250);','INSERT INTO EMPLOYEE (EmpID, EName)'],pre:"INSERT INTO EMPLOYEE VALUES(4,'Ahmed');",h:['نفس `INSERT` لكن على `SALES`، وفيه ثلاثة أعمدة.','INSERT INTO SALES (____, ____, ____)\nVALUES (__, __, __);'],w:'`SALES.EmpID` هو foreign key، فلازم الموظف 4 يكون موجود قبل. عشان كذا السؤال قال افترضي إن e تنفذ.'},
+{id:'g',p:'B',t:'تغيير اسم',en:'Change the name of the employee with ID 1 to Omar.',ar:'غيري اسم الموظف رقم 1 إلى Omar.',a:"UPDATE EMPLOYEE SET EName = 'Omar'|WHERE EmpID = 1;",x:["WHERE EName = 'Omar';","INSERT INTO EMPLOYEE VALUES (1, 'Omar');"],h:['تعديل صف موجود معناه `UPDATE ... SET ... WHERE`.',"UPDATE ____ SET ____ = '____'\nWHERE ____ = __;"],w:'بدون `WHERE` كل الموظفين بيصير اسمهم Omar. جربيها وشوفي وش يصير.'},
+{id:'h',p:'B',t:'تصحيح فاتورة',en:'Update the sales amount to 350 for the sale with ID 103.',ar:'خلي مبلغ الفاتورة 103 يساوي 350.',a:'UPDATE SALES SET Amount = 350|WHERE SaleID = 103;',x:['WHERE EmpID = 103;','UPDATE EMPLOYEE SET Amount = 350'],h:['نحدد الفاتورة برقمها `SaleID`.','UPDATE ____ SET ____ = ____\nWHERE ____ = ____;'],w:'103 هو `SaleID` مو `EmpID`. الـ primary key يضمن إن صف واحد بس يتغير.'},
+{id:'i',p:'B',t:'زيادة 10%',en:'Increase all sales amounts by 10%.',ar:'زيدي كل المبالغ 10%.',a:'UPDATE SALES|SET Amount = Amount * 1.10;',x:['SET Amount = Amount * 0.10;','SET Amount = Amount + 10;'],h:['زيادة 10% معناها القيمة القديمة ضرب `1.10`. وكلمة «all» معناها بدون `WHERE`.','UPDATE ____\nSET Amount = Amount * ____;'],w:'`Amount * 0.10` تعطيك العُشر بس، و`Amount + 10` تزيد 10 ريال مو 10%. الصح `* 1.10`.'},
+{id:'j',p:'B',t:'50 زيادة لسارة',en:'Increase the sales amount by 50 for all sales made by employee ID 2.',ar:'زيدي 50 على كل فواتير الموظف رقم 2.',a:'UPDATE SALES SET Amount = Amount + 50|WHERE EmpID = 2;',x:['WHERE SaleID = 2;','UPDATE SALES SET Amount = 50'],h:['القيمة الجديدة تعتمد على القديمة: `Amount = Amount + 50`.','UPDATE ____ SET ____ = ____ + __\nWHERE ____ = __;'],w:'`SET Amount = 50` تستبدل القيمة، و`Amount + 50` تزيد عليها. والشرط على `EmpID` يصيب فاتورتين.'},
+{id:'k',p:'B',t:'حذف فاتورة',en:'Delete the sale with ID 105.',ar:'احذفي الفاتورة رقم 105.',a:'DELETE FROM SALES|WHERE SaleID = 105;',x:['DROP TABLE SALES','WHERE EmpID = 105;'],h:['حذف صف: `DELETE FROM` مع شرط.','DELETE FROM ____\nWHERE ____ = ____;'],w:'`DELETE` يحذف الصف كامل، فما نكتب أسماء أعمدة بعده.'},
+{id:'l',p:'B',t:'حذف المبالغ الصغيرة',en:'Delete all sales with an amount less than 200.',ar:'احذفي كل فاتورة مبلغها أقل من 200.',a:'DELETE FROM SALES|WHERE Amount < 200;',x:['WHERE Amount <= 200;','HAVING Amount < 200;'],h:['«less than» معناها `<` بدون يساوي.','DELETE FROM ____\nWHERE ____ < ____;'],w:'الفاتورة اللي مبلغها 200 بالضبط تبقى، لأن الشرط `<` مو `<=`.'},
+{id:'m',p:'B',t:'حذف فواتير سارة',en:'Delete all sales made by employee ID 2.',ar:'احذفي فواتير الموظف 2، والموظف نفسه يبقى.',a:'DELETE FROM SALES|WHERE EmpID = 2;',x:['DELETE FROM EMPLOYEE','WHERE SaleID = 2;'],h:['الحذف من `SALES` بس، والشرط على رقم الموظف.','DELETE FROM ____\nWHERE ____ = __;'],w:'سارة لسا موجودة في `EMPLOYEE`، بس ما عندها فواتير.'},
+{id:'n',p:'B',t:'حذف الموظف وفواتيره',en:'Delete the employee with ID 2 and all their sales records.',ar:'احذفي الموظف 2 مع كل فواتيره. انتبهي للترتيب!',a:'DELETE FROM SALES WHERE EmpID = 2;|DELETE FROM EMPLOYEE WHERE EmpID = 2;',x:['DROP TABLE EMPLOYEE;'],h:['تحتاجين جملتين `DELETE`. أي جدول يعتمد على الثاني؟ ابدئي بالتابع.','DELETE FROM ____ WHERE EmpID = 2;\nDELETE FROM ____ WHERE EmpID = 2;'],w:'`SALES` يأشر على `EMPLOYEE` بالـ foreign key، فنحذف الفواتير أول. الاستثناء إذا كان الـ foreign key معرّف عليه `ON DELETE CASCADE`.'},
+{id:'o',p:'C',t:'عمود Email',en:'Add a new column named Email of type VARCHAR(100) to the EMPLOYEE table.',ar:'أضيفي عمود جديد للجدول.',a:'ALTER TABLE EMPLOYEE|ADD Email VARCHAR(100);',x:['INSERT INTO EMPLOYEE (Email)','UPDATE TABLE EMPLOYEE'],h:['نغير شكل الجدول مو بياناته، يعني `ALTER TABLE`.','ALTER TABLE ____\nADD ____ ____(100);'],w:'الموظفين الحاليين بتصير قيمة Email عندهم `NULL` لين تعبينها بـ `UPDATE`.'},
+{id:'p',p:'C',t:'عمود SaleDate',en:'Add a new column named SaleDate of type DATE to the SALES table.',ar:'أضيفي عمود التاريخ لجدول المبيعات.',a:'ALTER TABLE SALES|ADD SaleDate DATE;',x:['ADD DATE SaleDate;','ALTER TABLE EMPLOYEE'],h:['الترتيب: اسم العمود أول، بعده النوع.','ALTER TABLE ____\nADD ____ ____;'],w:'اسم العمود ثم نوعه، نفس ترتيب `CREATE TABLE`.'},
+{id:'q',p:'C',t:'حذف عمود',en:'Remove the Email column from EMPLOYEE. Assume question (o) has been executed.',ar:'شيلي عمود Email. هنا العمود موجود لأن o تنفذ.',a:'ALTER TABLE EMPLOYEE|DROP COLUMN Email;',x:['DELETE Email FROM EMPLOYEE;','DROP TABLE Email;'],pre:'ALTER TABLE EMPLOYEE ADD Email VARCHAR(100);',h:['حذف العمود تغيير في الـ structure، فهو `ALTER TABLE` مو `DELETE`.','ALTER TABLE ____\nDROP COLUMN ____;'],w:'`DELETE` للصفوف، `DROP COLUMN` للعمود، `DROP TABLE` للجدول كامل.'},
+{id:'r',p:'C',t:'حذف جدول',en:'Drop the SALES table, including its data and structure.',ar:'احذفي جدول المبيعات كامل: البيانات والهيكل.',a:'DROP TABLE|SALES;',x:['DELETE FROM','EMPLOYEE;'],h:['«data and structure» معناها الجدول نفسه يختفي.','DROP ____ ____;'],w:'`DELETE FROM SALES;` يفضي الجدول بس يبقى موجود. `DROP TABLE` يحذفه نهائيًا.'},
+{id:'s',p:'C',t:'حذف الجدولين',en:'Drop both EMPLOYEE and SALES tables.',ar:'احذفي الجدولين، والترتيب يفرق.',a:'DROP TABLE SALES;|DROP TABLE EMPLOYEE;',x:['DELETE FROM SALES;'],h:['نفس فكرة n: الجدول اللي فيه الـ foreign key ينحذف أول.','DROP TABLE ____;\nDROP TABLE ____;'],w:'`SALES` هو الـ referencing table، فينحذف قبل `EMPLOYEE`.'},
+{id:'1',p:'X',t:'أعمدة محددة',en:'List product_name and unit_price for every product.',ar:'عمودين بس من جدول المنتجات.',a:'SELECT product_name, unit_price|FROM products;',x:['SELECT *','FROM sales;'],h:['اكتبي أسماء الأعمدة بعد `SELECT` بدل `*`.','SELECT ____, ____\nFROM ____;'],w:'اختيار أعمدة معينة اسمه projection.'},
+{id:'2',p:'X',t:'أغلى من 100',en:'Show product_name and unit_price for products that cost more than 100.',ar:'المنتجات اللي سعرها فوق 100.',a:'SELECT product_name, unit_price|FROM products|WHERE unit_price > 100;',x:['HAVING unit_price > 100;'],h:['الشرط على صف عادي بدون تجميع، يعني `WHERE`.','SELECT ____, ____\nFROM ____\nWHERE ____ > ____;'],w:'ما فيه aggregate، فالمكان الصحيح `WHERE`.'},
+{id:'3',p:'X',t:'بين سعرين',en:'Show product_name for products priced from 20 to 150, both ends included.',ar:'من 20 إلى 150، والطرفين داخلين.',a:'SELECT product_name|FROM products|WHERE unit_price BETWEEN 20 AND 150;',x:['WHERE unit_price > 20 AND unit_price < 150;'],h:['`BETWEEN` تشمل الطرفين.','SELECT ____\nFROM ____\nWHERE ____ BETWEEN __ AND __;'],w:'`BETWEEN 20 AND 150` نفس `>= 20 AND <= 150`، فـ Keyboard و Desk داخلين.'},
+{id:'4',p:'X',t:'بحث بالاسم',en:'Show product_name for products whose name contains "phone".',ar:'أي منتج في اسمه phone بأي مكان.',a:"SELECT product_name|FROM products|WHERE product_name LIKE '%phone%';",x:["WHERE product_name = 'phone';","WHERE product_name LIKE 'phone%';"],h:['`%` معناها أي عدد من الحروف. نحطها قبل وبعد.',"SELECT ____\nFROM ____\nWHERE ____ LIKE '__phone__';"],w:"`'phone%'` تجيب بس اللي يبدأ بـ phone. `'%phone%'` تجيبها في أي مكان. انتبهي: حساسية الحروف الكبيرة تختلف من نظام لنظام."},
+{id:'5',p:'X',t:'ترتيب بالسعر',en:'List product_name and unit_price, most expensive first.',ar:'من الأغلى للأرخص.',a:'SELECT product_name, unit_price|FROM products|ORDER BY unit_price DESC;',x:['ORDER BY unit_price;','GROUP BY unit_price;'],ord:1,h:['`ORDER BY` لحالها تصاعدي. للتنازلي نضيف كلمة.','SELECT ____, ____\nFROM ____\nORDER BY ____ ____;'],w:'الافتراضي `ASC`، فلازم تكتبين `DESC` صراحة.'},
+{id:'6',p:'X',t:'كم بيعة كل يوم',en:'Show sale_date and the number of sales made on each date.',ar:'لكل تاريخ، كم عملية بيع؟',a:'SELECT sale_date, COUNT(*)|FROM sales|GROUP BY sale_date;',x:['SELECT sale_date, SUM(*)','ORDER BY sale_date;'],h:['«each date» معناها `GROUP BY sale_date`، والعدد بـ `COUNT`.','SELECT ____, COUNT(*)\nFROM ____\nGROUP BY ____;'],w:'`COUNT` تعد الصفوف، و`SUM` تجمع القيم.'},
+{id:'7',p:'X',t:'فواتير بأسماء المنتجات',en:'Show sale_id, product_name and quantity_sold for every sale.',ar:'كل فاتورة مع اسم المنتج بدل رقمه.',a:'SELECT s.sale_id, p.product_name, s.quantity_sold|FROM sales s JOIN products p ON s.product_id = p.product_id;',x:['FROM sales s, products p;'],h:['الاسم في جدول والكمية في جدول، فنربط بـ `product_id`.','SELECT s.____, p.____, s.____\nFROM sales s JOIN products p ON ____ = ____;'],w:'بدون شرط الربط كل فاتورة تتكرر مع كل منتج (Cartesian product).'},
+{id:'8',p:'X',t:'دخل كل قسم',en:'Show each category and its total revenue (sum of total_price).',ar:'مجموع المبيعات لكل category.',a:'SELECT p.category, SUM(s.total_price)|FROM sales s JOIN products p ON s.product_id = p.product_id|GROUP BY p.category;',x:['GROUP BY p.product_name;'],h:['`JOIN` عشان نوصل للـ category، بعدين `GROUP BY` و`SUM`.','SELECT p.____, SUM(s.____)\nFROM sales s JOIN products p ON ____\nGROUP BY ____;'],w:'نفس نمط السؤال b عند الدكتورة، بس `SUM` بدل `AVG`.'},
+{id:'9',p:'X',t:'الأكثر مبيعًا',en:'Show product_name and total units sold, only for products that sold more than 4 units in total.',ar:'المنتجات اللي مجموع كمياتها أكبر من 4.',a:'SELECT p.product_name, SUM(s.quantity_sold)|FROM sales s JOIN products p ON s.product_id = p.product_id|GROUP BY p.product_name|HAVING SUM(s.quantity_sold) > 4;',x:['WHERE s.quantity_sold > 4'],h:['«in total» معناها الشرط على المجموع، يعني `HAVING`.','SELECT p.____, SUM(____)\nFROM ... JOIN ... ON ...\nGROUP BY ____\nHAVING SUM(____) > __;'],w:'لو استخدمتي `WHERE quantity_sold > 4` بيضيع البيع الصغير للـ Laptop ويطلع مجموعه 5 بدل 6.'},
+{id:'10',p:'X',t:'حتى اللي ما انباع',en:'Show every product_name with its number of sales, including products that were never sold.',ar:'كل المنتجات، واللي ما انباع عدده 0.',a:'SELECT p.product_name, COUNT(s.sale_id)|FROM products p LEFT JOIN sales s ON p.product_id = s.product_id|GROUP BY p.product_name;',x:['SELECT p.product_name, COUNT(*)','FROM products p JOIN sales s ON p.product_id = s.product_id'],h:['`JOIN` العادي يخفي المنتج اللي ما له مبيعات. `LEFT JOIN` يخليه.','SELECT p.____, COUNT(s.____)\nFROM products p LEFT JOIN sales s ON ____\nGROUP BY ____;'],w:'`COUNT(*)` يعد صف الـ Chair الفاضي ويعطي 1. `COUNT(s.sale_id)` يتجاهل `NULL` ويعطي 0.'},
+{id:'11',p:'X',t:'ما انباع أبدًا',en:'Show product_name for products that never appear in the sales table.',ar:'المنتجات اللي ما لها أي فاتورة.',a:'SELECT product_name|FROM products|WHERE product_id NOT IN (SELECT product_id FROM sales);',x:['WHERE product_id IN (SELECT product_id FROM sales);'],h:['subquery تجيب أرقام المنتجات المباعة، وبعدها نستبعدها بـ `NOT IN`.','SELECT ____\nFROM ____\nWHERE product_id NOT IN (SELECT ____ FROM ____);'],w:'انتبهي: لو الـ subquery رجعت `NULL` وحدة، `NOT IN` ما يرجع ولا صف.'},
+{id:'12',p:'X',t:'فوق المتوسط',en:'Show sale_id and total_price for sales whose total_price is above the average total_price.',ar:'الفواتير اللي أعلى من متوسط كل الفواتير.',a:'SELECT sale_id, total_price|FROM sales|WHERE total_price > (SELECT AVG(total_price) FROM sales);',x:['WHERE total_price > AVG(total_price);','HAVING total_price > AVG(total_price);'],h:['ما نقدر نكتب `AVG` مباشرة في `WHERE`. نحسبه في subquery.','SELECT ____, ____\nFROM ____\nWHERE ____ > (SELECT AVG(____) FROM ____);'],w:'الـ subquery ترجع رقم واحد، وبعدها `WHERE` يقارن كل صف معه.'},
+{id:'13',p:'X',t:'أول View',en:'Create a view named product_revenue that shows product_name and the sum of total_price for each sold product.',ar:'خزني الـ query باسم product_revenue عشان تستخدمينها كأنها جدول.',a:'CREATE VIEW product_revenue AS|SELECT p.product_name, SUM(s.total_price) AS revenue|FROM products p JOIN sales s ON p.product_id = s.product_id|GROUP BY p.product_name;',x:['CREATE TABLE product_revenue'],h:['اكتبي الـ `SELECT` العادي، وقبله `CREATE VIEW الاسم AS`.','CREATE VIEW ____ AS\nSELECT p.____, SUM(____) AS revenue\nFROM ... JOIN ... ON ...\nGROUP BY ____;'],w:'الـ view ما يخزن بيانات، يخزن الـ query ويشغلها كل مرة.'}];
+const P={A:'A: SELECT',B:'B: INSERT, UPDATE, DELETE',C:'C: ALTER, DROP',X:'تدريب إضافي',Z:'الاختبار الشامل'};
+/* MCQ: [part, question, correct, wrong x3, Arabic why] */
+const M=[
+['A','Which clause filters groups after aggregation?','HAVING','WHERE','ORDER BY','GROUP BY','`WHERE` قبل التجميع، `HAVING` بعده. `GROUP BY` يكوّن المجموعات بس ما يفلترها.'],
+['A','On the original SALES data, what does `SELECT AVG(Amount) FROM SALES;` return?','240','216.67','150','1200','المجموع 1200 على 5 فواتير = 240. أما 216.67 فهو متوسط المتوسطات، وهذا فخ.'],
+['A','What is wrong with this query in standard SQL?\n`SELECT EmpID, SaleID, AVG(Amount) FROM SALES GROUP BY EmpID;`','SaleID is neither aggregated nor in GROUP BY','AVG cannot be used with GROUP BY','EmpID should not appear in SELECT','A HAVING clause is required','الموظف عنده أكثر من `SaleID`، فأي واحد بينعرض؟ لازم يكون داخل aggregate أو في `GROUP BY`.'],
+['A','Which condition is NOT allowed?','WHERE AVG(Amount) > 200','WHERE Amount > 200','HAVING AVG(Amount) > 200','HAVING COUNT(SaleID) >= 2','الـ aggregate ما ينكتب في `WHERE`، لأن المتوسط لسا ما انحسب وقتها.'],
+['A','On the original data, how many rows come back when we group by employee and keep only groups with `COUNT(SaleID) >= 2`?','2','1','3','4','علي عنده فاتورتين، سارة فاتورتين، نورة وحدة. يبقى علي وسارة.'],
+['B','What does `UPDATE SALES SET Amount = Amount + 50;` do?','Adds 50 to every row in SALES','Adds 50 to the first row only','Gives an error because WHERE is missing','Sets every Amount to 50','بدون `WHERE` التعديل يصيب كل الصفوف، وما يعطيك أي خطأ. عشان كذا خطير.'],
+['B','Without ON DELETE CASCADE, why does `DELETE FROM EMPLOYEE WHERE EmpID = 2;` fail on the original data?','Rows in SALES still reference employee 2','EmpID is a primary key and can never be deleted','DELETE needs a list of columns','EMPLOYEE has only three rows','الـ foreign key يمنع حذف موظف له فواتير. احذفي الفواتير أول.'],
+['B','After `DELETE FROM SALES WHERE Amount < 200;` on the original data, how many rows remain in SALES?','3','2','4','5','تنحذف 101 و105 (كل وحدة 100). تبقى 200 و300 و500.'],
+['B','After `UPDATE SALES SET Amount = Amount * 1.10;` on the original data, what is the Amount of sale 104?','550','510','50','500','500 × 1.10 = 550.'],
+['B','Employee 4 does not exist. What happens with `INSERT INTO SALES VALUES (106, 4, 250);`?','It is rejected by the foreign key constraint','Employee 4 is created automatically','The row is added with EmpID = NULL','It is rejected by the primary key constraint','الـ foreign key لازم يأشر على صف موجود. وعشان كذا السؤال f افترض إن e تنفذ.'],
+['C','What is the difference between `DELETE FROM SALES;` and `DROP TABLE SALES;`?','DELETE removes the rows; DROP removes the rows and the structure','DELETE removes the structure; DROP removes the rows','DROP removes only the primary key','They do exactly the same thing','بعد `DELETE` الجدول موجود وفاضي. بعد `DROP` الجدول نفسه ما عاد موجود.'],
+['C','Which statement removes the Email column from EMPLOYEE?','ALTER TABLE EMPLOYEE DROP COLUMN Email;','DELETE Email FROM EMPLOYEE;','DROP COLUMN Email FROM EMPLOYEE;','UPDATE EMPLOYEE REMOVE Email;','أي تغيير في أعمدة جدول موجود يبدأ بـ `ALTER TABLE`.'],
+['C','After adding the Email column with no default, what value do existing employees have in it?','NULL','0','An empty string','The employee name','ما أعطيناه قيمة ولا default، فيصير `NULL`.'],
+['C','SALES has a foreign key to EMPLOYEE. Which table should be dropped first?','SALES','EMPLOYEE','Either one, the order never matters','Neither one can be dropped','الـ referencing table أول، يعني اللي فيه الـ foreign key.'],
+['C','Which command is DML, not DDL?','UPDATE','ALTER TABLE','DROP TABLE','CREATE TABLE','`UPDATE` يغير البيانات (Data Manipulation). الباقي يغير الهيكل (Data Definition).'],
+['X','Which join keeps products that have no sales in `products p ___ sales s ON p.product_id = s.product_id`?','LEFT JOIN','INNER JOIN','JOIN','CROSS JOIN without a condition','`LEFT JOIN` يحتفظ بكل صفوف الجدول اليسار، ويحط `NULL` مكان الناقص.'],
+['X','Which pattern matches both Smartphone and Headphones?',"LIKE '%phone%'","LIKE 'phone%'","LIKE '%phone'","LIKE '_phone_'","Headphones بعدها s، فـ `'%phone'` ما تمسكها. و`_` معناها حرف واحد بالضبط."],
+['X','`unit_price BETWEEN 20 AND 150` is the same as:','unit_price >= 20 AND unit_price <= 150','unit_price > 20 AND unit_price < 150','unit_price >= 20 AND unit_price < 150','unit_price > 20 OR unit_price < 150','`BETWEEN` تشمل الطرفين.'],
+['X','A product was never sold. After a LEFT JOIN to sales and grouping, what are `COUNT(*)` and `COUNT(s.sale_id)` for it?','1 and 0','0 and 0','1 and 1','0 and 1','`COUNT(*)` يعد الصف نفسه، و`COUNT(column)` يتجاهل `NULL`.'],
+['X','Which query finds sales above the average total_price?','SELECT * FROM sales WHERE total_price > (SELECT AVG(total_price) FROM sales);','SELECT * FROM sales WHERE total_price > AVG(total_price);','SELECT * FROM sales ORDER BY AVG(total_price);','SELECT AVG(total_price) FROM sales WHERE total_price > 0;','نحسب المتوسط في subquery لأن `WHERE` ما يقبل aggregate مباشرة.']];
+/* ---------- state ---------- */
+let S={cur:'a',done:{},help:{},draft:{},quiz:{}},SQL=null,view=null;
+try{Object.assign(S,JSON.parse(localStorage.getItem('sqlshop')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('sqlshop',JSON.stringify(S))}catch(e){}};
+const q=()=>Q.find(z=>z.id===S.cur)||Q[0],setOf=z=>z.p==='X'?'store':'shop',ansOf=z=>z.a.replaceAll('|','\n');
+/* ---------- engine ---------- */
+const make=(z,alt)=>{const d=new SQL.Database(),s=DB[setOf(z)];d.run('PRAGMA foreign_keys=ON;'+s.schema+s.data+(alt?s.alt:'')+(z.pre||''));return d};
+const state=d=>{const o={};for(const [n,ty] of (d.exec("SELECT name,type FROM sqlite_master WHERE type IN('table','view') AND name NOT LIKE 'sqlite_%'")[0]?.values||[])){
+ const cols=d.exec(`PRAGMA table_info("${n}")`)[0]?.values.map(c=>({n:c[1],t:c[2]}))||[],rows=d.exec(`SELECT * FROM "${n}"`)[0]?.values||[];o[n.toUpperCase()]={name:n,view:ty==='view',cols,rows}}return o};
+const num=v=>typeof v==='number'?Math.round(v*1e4)/1e4:v,key=r=>JSON.stringify(r.map(num));
+const same=(a,b,ord)=>{a=a.map(key);b=b.map(key);if(!ord){a.sort();b.sort()}return a.length===b.length&&a.every((v,i)=>v===b[i])};
+const cn=t=>t.toUpperCase().replace(/\s/g,'');
+const sameState=(a,b)=>{const k=Object.keys(b);return Object.keys(a).length===k.length&&k.every(n=>a[n]&&a[n].view===b[n].view&&a[n].cols.length===b[n].cols.length&&(b[n].view||b[n].cols.every((c,i)=>c.n.toUpperCase()===a[n].cols[i].n.toUpperCase()&&cn(c.t)===cn(a[n].cols[i].t)))&&same(a[n].rows,b[n].rows))};
+const split=s=>{const o=[];let d=0,c='';for(const ch of s){if(ch==='(')d++;if(ch===')')d--;if(ch===','&&!d){o.push(c);c=''}else c+=ch}o.push(c);return o.map(v=>v.trim())};
+const lint=sql=>{const bare=sql.replace(/--.*$/gm,'').replace(/'[^']*'/g,"''");
+ if(/"/.test(bare))return'النصوص في SQL بين single quotes `\' \'` مو double quotes.';
+ if(/==/.test(bare))return'المقارنة في SQL بعلامة `=` وحدة، مو `==`.';
+ const m=bare.match(/SELECT\s+(?:DISTINCT\s+)?([\s\S]*?)\sFROM\s([\s\S]*)/i);if(!m||/^\s*(DELETE|UPDATE|INSERT)/i.test(bare))return'';
+ let depth=0,top='';for(const ch of m[2]){if(ch==='(')depth++;if(!depth)top+=ch;if(ch===')')depth--}
+ const g=top.match(/GROUP\s+BY\s+([\s\S]*?)(?=\bHAVING\b|\bORDER\b|\bLIMIT\b|;|$)/i),agg=/\b(AVG|SUM|MIN|MAX|COUNT)\s*\(/i,items=split(m[1]);
+ if(!g&&!items.some(i=>agg.test(i)))return'';
+ const nm=s=>s.replace(/\s+(AS\s+)?\w+$/i,'').replace(/^\w+\./,'').trim().toUpperCase(),gs=g?split(g[1]).map(s=>s.replace(/^\w+\./,'').trim().toUpperCase()):[];
+ const bad=items.find(i=>!agg.test(i)&&!/SELECT/i.test(i)&&!/^['\d]/.test(i)&&!gs.includes(nm(i)));
+ return bad?'العمود `'+bad+'` مكتوب في `SELECT` بدون aggregate، ومو موجود في `GROUP BY`. بعض الأنظمة تمشيها، لكن في SQL القياسي وفي الاختبار تعتبر خطأ.':''};
+const errAr=(m,z)=>{let k;
+ if(/FOREIGN KEY/i.test(m))return z.id==='f'?'الموظف هذا مو موجود في `EMPLOYEE`. راجعي ترتيب القيم.':'الـ foreign key منعك: فيه صفوف في `SALES` تأشر على اللي تبين تحذفينه أو تضيفين له. ابدئي بالجدول التابع.';
+ if(/UNIQUE/i.test(m))return'الـ primary key هذا مستخدم من قبل، وما يتكرر.';
+ if(k=m.match(/no such column: (.+)/i))return'ما فيه عمود اسمه `'+k[1]+'`. تأكدي من الاسم أو الـ alias، وإذا هو نص حطيه بين single quotes.';
+ if(k=m.match(/no such table: (.+)/i))return'ما فيه جدول اسمه `'+k[1]+'`. راجعي أسماء الجداول.';
+ if(k=m.match(/ambiguous column name: (.+)/i))return'`'+k[1]+'` موجود في الجدولين، فحددي أي واحد مثل `E.'+k[1].split('.').pop()+'`.';
+ if(/misuse of aggregate/i.test(m))return'ما تقدرين تستخدمين aggregate في `WHERE`. انقلي الشرط إلى `HAVING`، أو احسبيه في subquery.';
+ if(/HAVING clause/i.test(m))return'`HAVING` يحتاج قبله `GROUP BY`.';
+ if(k=m.match(/near "(.+)": syntax/i))return'فيه خطأ كتابة عند `'+k[1]+'` أو قبله بشوي. راجعي الفواصل والأقواس وترتيب الكلمات.';
+ if(/incomplete input/i.test(m))return'الجملة ناقصة. ممكن قوس أو quote ما تقفل.';
+ if(k=m.match(/values? for (\d+) columns/i)||/has \d+ columns but/i.test(m))return'عدد القيم ما يطابق عدد الأعمدة.';
+ return'المحرك رفض الجملة.'};
+function grade(z,raw){
+ const sql=raw.replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"'),sel=/^SELECT/i.test(z.a),r={before:null,after:null,res:null,ok:false,msg:''};
+ const one=(s,alt)=>{const d=make(z,alt);try{const before=state(d),x=d.exec(s);return{before,res:x[x.length-1]||null,after:state(d)}}finally{d.close()}};
+ if(!sql.replace(/--.*$/gm,'').trim()){r.msg='اكتبي الـ query أول، أو خذي تلميح.';return r}
+ const good=one(ansOf(z));r.before=good.before;
+ let u;try{u=one(sql)}catch(e){r.err=e.message;r.msg=errAr(e.message,z);const d=make(z);try{d.exec(sql)}catch(_){}r.after=state(d);d.close();return r}
+ r.after=u.after;r.res=u.res;r.sel=/^\s*(--.*\n\s*)*(SELECT|WITH)\b/i.test(sql);
+ const L=lint(sql);
+ if(sel){
+  if(!r.sel){r.msg='السؤال يطلب عرض بيانات، يعني `SELECT`.';return r}
+  const a=u.res?.values||[],b=good.res.values,w=good.res.columns.length,uw=u.res?.columns.length;
+  if(a.length&&uw!==w){r.msg=`المطلوب ${w} أعمدة، وعندك ${uw}. ارجعي لنص السؤال وعدي وش طلب.`;return r}
+  if(L){r.msg=L;return r}
+  if(!same(a,b,z.ord)){
+   if(z.ord&&same(a,b))r.msg='الصفوف صحيحة بس الترتيب مو المطلوب.';
+   else if(a.length!==b.length)r.msg=`طلع لك ${a.length} صفوف والصحيح ${b.length}. راجعي ${a.length>b.length?'الشرط أو الربط، فيه صفوف زايدة':'الشرط أو نوع الـ JOIN، فيه صفوف ناقصة'}.`;
+   else if(same(a.map(v=>v.map(num).map(String).sort()),b.map(v=>v.map(num).map(String).sort())))r.msg='القيم صحيحة بس ترتيب الأعمدة يختلف عن السؤال.';
+   else r.msg='عدد الصفوف صحيح، لكن فيه قيم غلط. راجعي الـ aggregate أو العمود اللي استخدمتيه.';
+   return r}
+  let v;try{v=one(sql,1)}catch(e){v=null}
+  if(!v||!same(v.res?.values||[],one(ansOf(z),1).res.values,z.ord)){r.msg='الناتج هنا طابق بالصدفة! جربت الـ query على بيانات ثانية وطلع غلط. فيه شرط ناقص أو قيمة مكتوبة يدويًا. راجعي نص السؤال كلمة كلمة.';return r}
+ }else{
+  if(r.sel){r.msg='`SELECT` تعرض بس وما تغير شي. السؤال يطلب تغيير.';return r}
+  if(L&&!/GROUP/.test(L)||L&&z.id==='13'){r.msg=L;return r}
+  if(!sameState(u.after,good.after)){
+   const B=u.before,A=u.after,O=good.after;
+   if(sameState(A,B))r.msg='الجملة تنفذت بس ما تغير شي. غالبًا الشرط ما طابق أي صف.';
+   else if('rs'.includes(z.id)&&A.SALES)r.msg='البيانات راحت بس الجدول نفسه لسا موجود، أو باقي جدول ما انحذف. المطلوب يختفي الهيكل بعد.';
+   else{const bad=[...new Set([...Object.keys(O),...Object.keys(A)])].find(n=>!A[n]||!O[n]||!sameState({[n]:A[n]},{[n]:O[n]}));
+    if(!A[bad])r.msg=O[bad].view?'المطلوب view اسمه `product_revenue`، وما لقيته.':'حذفتي جدول `'+bad+'` وهو المفروض يبقى.';
+    else if(!O[bad])r.msg='فيه شي زايد: `'+bad+'`. راجعي وش المفروض يبقى.';
+    else if(O[bad].view!==A[bad].view)r.msg='المطلوب `VIEW` مو `TABLE`.';
+    else if(!O[bad].view&&JSON.stringify(A[bad].cols.map(c=>[c.n.toUpperCase(),cn(c.t)]))!==JSON.stringify(O[bad].cols.map(c=>[c.n.toUpperCase(),cn(c.t)])))r.msg='أعمدة `'+bad+'` ما تطابق المطلوب. راجعي اسم العمود ونوعه.';
+    else if(A[bad].rows.length!==O[bad].rows.length)r.msg=`جدول \`${bad}\` صار فيه ${A[bad].rows.length} صفوف، والمفروض ${O[bad].rows.length}. راجعي الشرط.`;
+    else r.msg='فيه قيم في `'+bad+'` ما تطابق المطلوب. شوفي الجدول تحت وقارنيه بالسؤال (الحروف الكبيرة والصغيرة تفرق).'}
+   return r}
+  let ok=false;try{ok=sameState(one(sql,1).after,one(ansOf(z),1).after)}catch(e){}
+  if(!ok){r.msg='الناتج هنا طابق بالصدفة، لكن على بيانات ثانية يطلع غلط. استخدمي الشرط اللي في نص السؤال نفسه.';return r}
+ }
+ r.ok=true;return r}
+/* ---------- drawing ---------- */
+const LOOK={1:['#2f6fed','#c98d63',0],2:['#d81e58','#eec09a',1],3:['#0b8f6a','#d9a577',1],4:['#f07a13','#b87a50',2]};
+const face=(id,i)=>{const [c,s,k]=LOOK[id]||LOOK[i%4+1];return`<svg class="who" viewBox="0 0 84 84" aria-hidden="true"><path d="M6 84c0-22 14-30 36-30s36 8 36 30z" fill="${c}"/><path d="M42 54c22 0 36 8 36 30H56z" fill="#0002"/>${k===1?`<path d="M18 62C12 20 26 6 42 6s30 14 24 56c-14 8-34 8-48 0z" fill="${c}"/><path d="M42 6c16 0 30 14 24 56-6 3-10 5-15 5z" fill="#0002"/>`:`<rect x="35" y="46" width="14" height="14" fill="${s}"/>`}<ellipse cx="42" cy="34" rx="16" ry="19" fill="${s}"/>${k===0?'<path d="M24 34C20 10 32 6 42 6s22 4 18 28c-3-10-6-13-18-13s-15 3-18 13z" fill="#2a1a14"/><path d="M32 46q10 9 20 0-2 9-10 9t-10-9z" fill="#2a1a14"/>':k===2?'<path d="M25 32C22 8 62 8 59 32c-4-9-8-10-17-10s-13 1-17 10z" fill="#4a2c1c"/>':''}<circle cx="36" cy="34" r="2.2" fill="#1d1a3a"/><circle cx="48" cy="34" r="2.2" fill="#1d1a3a"/><path d="M36 42q6 5 12 0" stroke="#1d1a3a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`};
+const fmt=v=>v===null?'NULL':typeof v==='number'?String(Math.round(v*100)/100):v;
+function stage(z,b,a,r){
+ const el=$('stage'),store=setOf(z)==='store';el.className=store?'shelf':'';
+ const names=r?.ok&&r.res&&r.sel?new Set(r.res.values.flat().map(String)):null;
+ if(store){const P=(a.PRODUCTS||b.PRODUCTS).rows,has=names&&P.some(p=>names.has(p[1]));
+  el.innerHTML=P.map(p=>`<div class="item ${p[2]==='Furniture'?'f':''} ${has&&!names.has(p[1])?'dim':''}">${esc(p[1])}<b>${esc(fmt(p[3]))}</b><small>${esc(p[2])}</small></div>`).join('');return}
+ const E=a.EMPLOYEE,X=a.SALES,eb=b.EMPLOYEE?.rows||[],sb=b.SALES?.rows||[];
+ if(!E&&!X){el.innerHTML='<div class="empty">المتجر اختفى: الجدولين انحذفوا بالكامل.</div>';return}
+ const ids=[...new Set([...eb,...(E?.rows||[])].map(e=>e[0]))],max=Math.max(500,...(X?.rows||[]).map(s=>+s[2]||0));
+ const ht=v=>Math.max(48,Math.min(160,160*v/max));
+ el.innerHTML=ids.map((id,i)=>{const n=E?.rows.find(e=>e[0]===id),o=eb.find(e=>e[0]===id),me=n||o;
+  const all=[...new Set([...sb,...(X?.rows||[])].filter(s=>s[1]===id).map(s=>s[0]))];
+  const sl=all.map(k=>{const s=X?.rows.find(v=>v[0]===k&&v[1]===id),w=sb.find(v=>v[0]===k),c=!s?'gone':!w?'new':s[2]!==w[2]?'chg':'',v=(s||w)[2];
+   return`<div class="slip ${c}" data-h="${ht(v)}" style="height:${ht(w?w[2]:v)}px">${esc(fmt(v))}<small>#${esc(k)}</small></div>`}).join('');
+  const av=names&&r.res.values.find(v=>v[0]===id),mean=av?av[av.length-1]:0,extra=(E?.cols||[]).slice(2).map(c=>esc(c.n)+': NULL').join(' ');
+  return`<div class="emp ${n?'':'out'} ${names&&!av?'dim':''}"><div class="slips">${sl}${av?`<div class="avg" style="bottom:${160*mean/max}px"></div>`:''}</div>${face(id,i)}<div class="desk">${esc(me[1])}<small>EmpID ${esc(id)}</small>${av?`<small>AVG ${esc(fmt(mean))}</small>`:''}${extra?`<small>${extra}</small>`:''}</div></div>`}).join('');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll('.slip').forEach(s=>s.style.height=s.dataset.h+'px')))}
+const tbl=(cols,rows)=>`<div class="scroll"><table class="d"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+const cells=r=>r.map(v=>`<td>${esc(fmt(v))}</td>`).join('');
+function tables(b,a){$('two').className=b.PRODUCTS||a.PRODUCTS?'wide':'';$('two').innerHTML=[...new Set([...Object.keys(b),...Object.keys(a)])].map(n=>{const x=b[n],y=a[n];
+ if(!y)return`<div class="tb"><h4><s>${esc(x.name)}</s></h4><p>الجدول انحذف بالكامل.</p></div>`;
+ const rows=y.rows.map(r=>{const o=x?.rows.find(v=>v[0]===r[0]);if(!x)return`<tr>${cells(r)}</tr>`;if(!o)return`<tr class="new">${cells(r)}</tr>`;
+  return'<tr>'+r.map((v,i)=>i<x.cols.length&&y.cols[i].n===x.cols[i].n&&num(v)!==num(o[i])?`<td class="new"><s>${esc(fmt(o[i]))}</s>${esc(fmt(v))}</td>`:`<td${i>=x.cols.length?' class="new"':''}>${esc(fmt(v))}</td>`).join('')+'</tr>'}).join('')
+  +(x?x.rows.filter(o=>!y.rows.some(r=>r[0]===o[0])).map(o=>`<tr class="gone">${cells(o.slice(0,y.cols.length))}</tr>`).join(''):'');
+ return`<div class="tb"><h4>${esc(y.name)}${y.view?' (view)':''}</h4>${tbl(y.cols.map(c=>c.n),rows)}</div>`}).join('')}
+/* step-by-step view for Part A */
+let sn=0;
+function steps(z){const el=$('steps');el.hidden=!z.st;if(!z.st)return;
+ const N={1:'Ali',2:'Sara',3:'Nora'},R=[[101,1,100],[102,1,200],[103,2,300],[104,2,500],[105,3,100]],o=z.st,jn=o.join;
+ const gr=[1,2,3].map(e=>{const v=R.filter(r=>r[1]===e).map(r=>r[2]);return{e,v,avg:v.reduce((a,b)=>a+b)/v.length}});
+ const row=(c,v)=>`<tr class="${c}">${cells(v)}</tr>`,c0=['SaleID','EmpID','Amount'];
+ const f=[['FROM SALES','نبدأ بجدول المبيعات كامل، خمس صفوف.',c0,R.map(r=>row('',r)).join('')]];
+ if(jn)f.push(['JOIN ... ON E.EmpID = S.EmpID','كل فاتورة لقت اسم موظفها عن طريق `EmpID`.',[...c0,'EName'],R.map(r=>row('',[...r,N[r[1]]])).join('')]);
+ f.push([jn?'GROUP BY E.EmpID, E.EName':'GROUP BY EmpID','كل لون مجموعة: موظف واحد مع فواتيره.',jn?[...c0,'EName']:c0,R.map(r=>row('g'+r[1],jn?[...r,N[r[1]]]:r)).join('')]);
+ const cols=jn?['EmpID','EName','AVG(Amount)']:['EmpID','MAX','MIN','AVG'];if(o.cnt)cols.push('COUNT(SaleID)');
+ const val=g=>{const v=jn?[g.e,N[g.e],g.avg]:[g.e,Math.max(...g.v),Math.min(...g.v),g.avg];if(o.cnt)v.push(g.v.length);return v};
+ f.push(['Aggregate functions','كل مجموعة تنضغط في صف واحد. مثال: متوسط علي = (100 + 200) / 2 = 150.',cols,gr.map(g=>row('g'+g.e,val(g))).join('')]);
+ if(o.min){f.push([`HAVING AVG(S.Amount) > ${o.min}`+(o.cnt?` AND COUNT(S.SaleID) >= ${o.cnt}`:''),'المجموعة اللي ما تحقق الشرط تطلع من الناتج.',cols,gr.map(g=>row(g.avg>o.min&&(!o.cnt||g.v.length>=o.cnt)?'g'+g.e:'gone',val(g))).join('')])}
+ sn=Math.min(sn,f.length-1);const s=f[sn];
+ el.innerHTML=`<h2 style="font-size:26px">كيف ينفذها الـ DBMS؟</h2><div class="row"><button id="sp" ${sn?'':'disabled'}>السابق</button><button class="go" id="sx" ${sn<f.length-1?'':'disabled'}>الخطوة الجاية</button><span>${sn+1} من ${f.length}</span></div><pre>${esc(s[0])}</pre><p>${md(s[1])}</p><div style="max-width:620px">${tbl(s[2],s[3])}</div>`;
+ $('sp').onclick=()=>{sn--;steps(z)};$('sx').onclick=()=>{sn++;steps(z)}}
+/* ---------- UI ---------- */
+const part=()=>view?view.p:q().p;
+function nav(){const t=Object.values(S.done).reduce((a,b)=>a+b,0),m=Q.length*3;$('stars').textContent=`${t} من ${m} نجمة`;$('bar').firstChild.style.width=100*t/m+'%';
+ $('parts').innerHTML=Object.entries(P).map(([k,v])=>`<button data-p="${k}" aria-pressed="${k===part()}"><bdi>${v}</bdi></button>`).join('');
+ const p=part();$('qs').innerHTML=p==='Z'?'':Q.filter(z=>z.p===p).map(z=>`<button data-q="${z.id}" class="${S.done[z.id]?'ok':''}" aria-label="السؤال ${z.id}" aria-current="${!view&&z.id===S.cur}">${z.id}</button>`).join('')+`<button class="quiz" data-z="${p}" aria-current="${!!view}">كويز 5 أسئلة${S.quiz[p]!=null?` (${S.quiz[p]}/5)`:''}</button>`}
+function help(){const z=q(),h=S.help[z.id]||{};
+ $('help').innerHTML=(h.n>0?`<div class="tip"><p>${md(z.h[0])}</p></div>`:'')+(h.n>1?`<pre>${esc(z.h[1])}</pre>`:'')+(h.a?`<div class="tip"><p><b>الحل:</b></p><pre>${esc(ansOf(z))}</pre><p>${md(z.w)}</p><p><button id="again">أعيدها من ذاكرتي عشان 3 نجوم</button></p></div>`:'');
+ $('hint').disabled=h.n>1;$('hint').textContent=h.n===1?'تلميح أقوى':'تلميح';$('chips').hidden=!h.c;
+ if(h.c){const all=[...z.a.split('|'),...z.x].map((t,i)=>[t,(t.length*7+i*5)%11]).sort((a,b)=>a[1]-b[1]).map(t=>t[0]);
+  $('chips').innerHTML=all.map(t=>`<button data-c="${esc(t)}" class="${$('sql').value.split('\n').includes(t)?'used':''}">${esc(t)}</button>`).join('')}
+ if($('again'))$('again').onclick=()=>{S.help[z.id]={};S.draft[z.id]='';$('sql').value='';save();help();$('sql').focus()}}
+function show(){const z=q();view=null;$('train').hidden=false;$('quiz').hidden=true;nav();sn=0;
+ $('ask').innerHTML=`<h2>${esc(z.t)}</h2><p class="en">${z.p==='X'?'':z.id+') '}${esc(z.en)}</p><p class="ar">${esc(z.ar)}</p>`;
+ $('sql').value=S.draft[z.id]||'';$('result').innerHTML='';const v=$('verdict');v.className='';v.innerHTML='<p>الجداول تحت هي البيانات الأصلية. اكتبي وشغّلي، وعادي تغلطين: كل تشغيل يبدأ من جديد.</p>';
+ help();steps(z);if(SQL){const d=make(z),s=state(d);d.close();stage(z,s,s);tables(s,s)}else $('stage').innerHTML='<div class="empty">نجهز المتجر…</div>';save()}
+function run(){const z=q();if(!SQL)return;const r=grade(z,$('sql').value),v=$('verdict'),h=S.help[z.id]||{};
+ if(r.before){stage(z,r.before,r.after,r);tables(r.before,r.after)}
+ $('result').innerHTML=r.sel?(r.res?`<div class="tb"><h4>Result</h4>${tbl(r.res.columns,r.res.values.map(x=>`<tr>${cells(x)}</tr>`).join(''))}</div>`:'<div class="tb"><h4>Result</h4><p>ما رجع ولا صف.</p></div>'):'';
+ v.className=r.ok?'y':'n';
+ if(r.ok){const st=h.a?1:h.n||h.c?2:3;S.done[z.id]=Math.max(st,S.done[z.id]||0);const i=Q.indexOf(z),nx=Q[i+1]&&Q[i+1].p===z.p?Q[i+1]:null;
+  v.innerHTML=`<h3>صح عليك! ${['','نجمة وحدة','نجمتين','3 نجوم'][st]}</h3><p>${md(z.w)}</p>${/;\s*$/.test($('sql').value)?'':'<p>ملاحظة: في الاختبار اختمي الجملة بـ <code>;</code></p>'}<button id="nx">${nx?'السؤال الجاي':'كويز الجزء'}</button>`;
+  $('nx').onclick=()=>{if(nx){S.cur=nx.id;show();scrollTo({top:0})}else quiz(z.p)};nav()}
+ else v.innerHTML=`<h3>${r.err?'الجملة ما اشتغلت':'لسا مو هي'}</h3><p>${md(r.msg)}</p>${r.err?`<p><code>${esc(r.err)}</code></p>`:''}`;
+ save();if(innerWidth<900)v.scrollIntoView({block:'start',behavior:'smooth'})}
+/* quiz */
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function quiz(p){const l=p==='Z'?shuf(M).slice(0,10):shuf(M.filter(m=>m[0]===p));view={p,l:l.map(m=>({m:M.indexOf(m),o:shuf([0,1,2,3]),pick:null})),i:0};drawQ();scrollTo({top:0})}
+function drawQ(){$('train').hidden=true;$('quiz').hidden=false;nav();const n=view.l.length,sc=view.l.filter(x=>x.pick===0).length;
+ if(view.i>=n){if(view.p!=='Z'){S.quiz[view.p]=Math.max(sc,S.quiz[view.p]??0);save();nav()}
+  const bad=view.l.filter(x=>x.pick!==0);
+  $('qz').innerHTML=`<h2>نتيجتك ${sc} من ${n}</h2><p>${bad.length?'راجعي هذي قبل الإعادة:':'كل الإجابات صحيحة، الجزء هذا ضابطته.'}</p>${bad.map(x=>`<div id="ex"><p dir="ltr" style="text-align:left"><b>${md(M[x.m][1])}</b></p><p dir="ltr" style="text-align:left">${md(M[x.m][2])}</p><p>${md(M[x.m][6])}</p></div>`).join('')}<div class="row" style="margin-top:16px"><button class="go" id="re">أعيد الكويز</button></div>`;
+  $('re').onclick=()=>quiz(view.p);return}
+ const x=view.l[view.i],m=M[x.m],done=x.pick!==null;
+ $('qz').innerHTML=`<h2>${view.p==='Z'?'الاختبار الشامل':'كويز سريع'}</h2><p>سؤال ${view.i+1} من ${n}</p><p class="q">${md(m[1]).replace('\n','<br>')}</p><div id="opts">${x.o.map((k,i)=>`<button data-k="${k}" ${done?'disabled':''} class="${done?k===0?'y':k===x.pick?'n':'':''}"><b>${'ABCD'[i]}</b><span>${/^(SELECT|WHERE|HAVING|ALTER TABLE \w+ D|DELETE \w+ FROM|DROP COL|UPDATE EMP|LIKE|unit_)/.test(m[2+k])&&m[2+k]!=='HAVING'?'<code>'+esc(m[2+k])+'</code>':esc(m[2+k])}</span></button>`).join('')}</div>${done?`<div id="ex"><p><b>${x.pick===0?'صح.':'لا، الصحيح '+'ABCD'[x.o.indexOf(0)]+'.'}</b> ${md(m[6])}</p><button class="go" id="qn">${view.i<n-1?'التالي':'النتيجة'}</button></div>`:''}`;
+ $('opts').onclick=e=>{const b=e.target.closest('button');if(!b||done)return;x.pick=+b.dataset.k;drawQ();$('qn').focus()};
+ if(done)$('qn').onclick=()=>{view.i++;drawQ()}}
+/* events */
+$('parts').onclick=e=>{const p=e.target.closest('button')?.dataset.p;if(!p)return;if(p==='Z')return quiz('Z');S.cur=(Q.find(z=>z.p===p&&!S.done[z.id])||Q.find(z=>z.p===p)).id;show()};
+$('qs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.z)quiz(b.dataset.z);else{S.cur=b.dataset.q;show()}};
+$('sql').oninput=()=>{S.draft[S.cur]=$('sql').value;save();if(S.help[S.cur]?.c)help()};
+$('sql').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}};
+$('run').onclick=run;const H=f=>()=>{const h=S.help[S.cur]=S.help[S.cur]||{};f(h);save();help()};
+$('hint').onclick=H(h=>h.n=Math.min(2,(h.n||0)+1));$('parts2').onclick=H(h=>h.c=!h.c);$('ans').onclick=H(h=>h.a=1);
+$('clr').onclick=()=>{$('sql').value='';$('sql').oninput();$('sql').focus()};
+$('chips').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(!c)return;const t=$('sql');let l=t.value.split('\n').filter(v=>v.trim());l=l.includes(c)?l.filter(v=>v!==c):[...l,c];t.value=l.join('\n');t.oninput()};
+/* start */
+const start=d=>{if(d?.S){S=d.S;view=d.view}view?drawQ():show()};
+window.claude?.hot?.snapshot?.(()=>({S,view}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+const load=(u,rest)=>{const s=document.createElement('script');s.src=u;s.onload=()=>initSqlJs().then(x=>{SQL=x;$('run').disabled=false;$('run').textContent='شغّلي';if(!view)show()});
+ s.onerror=()=>rest.length?load(rest[0],rest.slice(1)):($('run').textContent='ما تحمّل المحرك، حدّثي الصفحة');document.body.append(s)};
+load('https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-asm.js',['https://unpkg.com/sql.js@1.10.3/dist/sql-asm.js']);
+window.shop={Q,M,grade,ansOf};
+}
+</script><style>
+#fbb{position:fixed;bottom:16px;left:16px;z-index:40;border-radius:30px;box-shadow:0 4px 14px #0005}
+#fbd{width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:2px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);padding:20px}#fbd::backdrop{background:#0009}
+#fbd h2{font-size:26px}#fbd p{margin:8px 0}#fbd label{display:block;margin-top:12px;font-weight:600}
+#fbd input,#fbd textarea{display:block;width:100%;font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;direction:rtl;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:4px}#fbd textarea{min-height:110px;resize:vertical}
+#fbr{display:flex;gap:6px;justify-content:center;margin:12px 0}#fbr button{width:52px;height:52px;padding:0;font-size:26px}#fbr button[aria-pressed=true]{border-color:var(--hot);box-shadow:0 0 0 3px var(--hot)}
+#fbo{min-height:1.7em;color:var(--hot);font-weight:600}
+footer{margin-bottom:56px}
+</style>
+<button class="go" id="fbb" hidden>💬 ملاحظة</button>
+<dialog id="fbd" aria-labelledby="fbt"></dialog>
+<script>
+/* خانة الملاحظات: تشتغل على GitHub Pages فقط */
+{
+const KEY='f300a287-5ccf-4a34-a367-7f327307ebb7',d=document.getElementById('fbd'),b=document.getElementById('fbb');
+const open=auto=>{let rate=0;
+ d.innerHTML=`<h2 id="fbt" tabindex="-1" autofocus style="outline:0">${auto?'أهلًا فيك في متجر SQL!':'رأيك يهمني'}</h2><p>${auto?'لو عندك ملاحظة أو اقتراح أو لقيت غلط، اكتبه هنا ويوصلني على طول.':'عندك ملاحظة أو اقتراح أو لقيت غلط؟ اكتبه هنا ويوصلني على طول.'}</p>
+ <div id="fbr" role="group" aria-label="التقييم">${['😕','😐','🙂','😀','🤩'].map((e,i)=>`<button data-r="${i+1}" aria-pressed="false" aria-label="${i+1} من 5">${e}</button>`).join('')}</div>
+ <label>اسمك (اختياري)<input id="fbn" maxlength="60" autocomplete="off"></label><label>ملاحظتك<textarea id="fbm" maxlength="2000"></textarea></label>
+ <p id="fbo" role="status"></p><div class="row"><button class="go" id="fbs">أرسل</button><button id="fbx">${auto?'لا شكرًا':'إلغاء'}</button></div>`;
+ const $=i=>d.querySelector('#'+i);$('fbx').onclick=()=>d.close();
+ $('fbr').onclick=e=>{const t=e.target.closest('button');if(!t)return;rate=+t.dataset.r;d.querySelectorAll('#fbr button').forEach(x=>x.setAttribute('aria-pressed',x===t))};
+ $('fbs').onclick=async()=>{const msg=$('fbm').value.trim();if(!msg&&!rate){$('fbo').textContent='اكتب ملاحظة أو اختر تقييم.';return}
+  const s=$('fbs');s.disabled=true;s.textContent='يرسل…';$('fbo').textContent='';
+  try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:KEY,subject:'ملاحظة جديدة على موقع متجر SQL',from_name:'متجر SQL','الاسم':$('fbn').value.trim()||'بدون اسم','التقييم':rate?rate+' / 5':'—','الملاحظة':msg||'—','الصفحة':document.querySelector('#ask h2')?.textContent||'—'})});
+   const j=await r.json().catch(()=>({}));if(!r.ok||j.success===false)throw 0;
+   d.innerHTML='<h2 id="fbt">شكرًا!</h2><p>وصلتني ملاحظتك.</p><button class="go">تمام</button>';d.querySelector('button').onclick=()=>d.close()}
+  catch(e){s.disabled=false;s.textContent='أرسل';$('fbo').textContent='ما انرسلت، تأكد من الإنترنت وجرب مرة ثانية.'}};
+ d.showModal()};
+if(/\.github\.io$/.test(location.hostname)){b.hidden=false;b.onclick=()=>open(false);
+ let seen=false;try{seen=localStorage.getItem('sqlshop_fb');localStorage.setItem('sqlshop_fb','1')}catch(e){seen=true}
+ if(!seen)setTimeout(()=>{const a=document.activeElement;if(!d.open&&!(a&&a.id==='sql'))open(true)},4000)}
+}
+</script>
+</body></html>
